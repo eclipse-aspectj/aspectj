@@ -13,6 +13,7 @@ import org.aspectj.matcher.tools.ReflectionWorldPointcutExpressionTest;
 import org.aspectj.weaver.AjAttributeReadLimitsTest;
 import org.aspectj.weaver.ResolvedTypeMungerDeserializationTest;
 import org.aspectj.weaver.AjAttributeFileNameTest;
+import org.aspectj.weaver.DumpFileCreationTest;
 import org.aspectj.weaver.TypeFactoryTest;
 import org.aspectj.weaver.WeaverStateInfoReadLimitsTest;
 import org.aspectj.weaver.patterns.AndOrNotTestCase;
@@ -51,6 +52,7 @@ public class MatcherModuleTests extends TestCase {
 		suite.addTestSuite(ReflectionWorldPointcutExpressionTest.class);
 		suite.addTestSuite(ResolvedTypeMungerDeserializationTest.class);
 		suite.addTestSuite(AjAttributeFileNameTest.class);
+		suite.addTestSuite(DumpFileCreationTest.class);
 		suite.addTestSuite(TypeFactoryTest.class);
 		suite.addTestSuite(ThisOrTargetTestCase.class);
 		suite.addTestSuite(ParserTestCase.class);
