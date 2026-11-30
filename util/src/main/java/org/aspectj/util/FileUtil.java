@@ -37,6 +37,7 @@ import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -536,7 +537,7 @@ public class FileUtil {
 		if ((!dir.exists()) || (!dir.canWrite())) {
 			return 0;
 		}
-		if (!dir.isDirectory()) {
+		if (!isRealDirectory(dir)) {
 			dir.delete();
 			return 1;
 		}
@@ -548,7 +549,7 @@ public class FileUtil {
         for (String string : fromFiles) {
             File file = new File(dir, string);
             if ((null == filter) || filter.accept(file)) {
-                if (file.isDirectory()) {
+                if (isRealDirectory(file)) {
                     result += deleteContents(file, filter, deleteEmptyDirs);
                     String[] fileContent = file.list();
                     if (deleteEmptyDirs && fileContent != null
@@ -564,6 +565,20 @@ public class FileUtil {
             }
         }
 		return result;
+	}
+
+	/**
+	 * {@link File#isDirectory()} resolves symbolic links, so a recursive delete that trusts it descends into a link and
+	 * empties the target instead. Only a real directory is walked; a link is deleted as a leaf.
+	 *
+	 * @return true if file is a directory and not a symbolic link
+	 */
+	private static boolean isRealDirectory(File file) {
+		try {
+			return Files.isDirectory(file.toPath(), LinkOption.NOFOLLOW_LINKS);
+		} catch (RuntimeException e) { // e.g. InvalidPathException
+			return false;
+		}
 	}
 
 	/**
