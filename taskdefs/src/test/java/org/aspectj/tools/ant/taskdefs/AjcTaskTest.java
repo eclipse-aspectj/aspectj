@@ -398,7 +398,7 @@ public class AjcTaskTest extends TestCase {
     AjcTask task = getTask("default.lst");
     task.setFailonerror(false);
     File logFile = new File("testLogFile1.txt");
-    String s = logFile.getAbsolutePath();
+//    String s = logFile.getAbsolutePath();
     logFile.delete();
     long initialLength = logFile.length();
     task.setLog(logFile);

@@ -31,6 +31,7 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:palm@parc.xerox.com">Jeffrey Palm</a>
  * @see    org.aspectj.tools.ant.taskdefs.compilers.Ajc
  */
+@SuppressWarnings("deprecation")
 public class Ajc2 extends Javac {
 
     /**
@@ -348,7 +349,7 @@ public class Ajc2 extends Javac {
      * @throws org.apache.tools.ant.BuildException
      * @see    org.apache.tools.ant.taskdefs.Javac#execute()
      */
-    public void executeAfterPrepare() throws BuildException {
+	public void executeAfterPrepare() throws BuildException {
 
         // Save the old build.compiler property
         String oldBuildCompiler = project.getProperty("build.compiler");
