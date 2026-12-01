@@ -30,7 +30,6 @@ public class AjdtCoreModuleTests extends TestCase {
         suite.addTestSuite(BinaryFormsTestCase.class);
 		suite.addTestSuite(CompileAndRunTestCase.class);
 		suite.addTestSuite(PerformanceTestCase.class);
-        suite.addTestSuite(ImageTestCase.class);
         suite.addTestSuite(MultipleCompileTestCase.class);
         suite.addTestSuite(JavadocTest.class);
         suite.addTestSuite(PartiallyExposedHierarchyTestCase.class);

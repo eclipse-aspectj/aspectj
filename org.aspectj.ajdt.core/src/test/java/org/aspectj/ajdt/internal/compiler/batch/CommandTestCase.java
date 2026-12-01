@@ -22,7 +22,6 @@ import org.aspectj.ajdt.ajc.AjdtCommand;
 import org.aspectj.ajdt.ajc.Constants;
 import org.aspectj.bridge.ICommand;
 import org.aspectj.bridge.IMessage;
-import org.aspectj.bridge.IMessageHandler;
 import org.aspectj.bridge.IMessageHolder;
 import org.aspectj.bridge.MessageHandler;
 import org.aspectj.testing.util.TestUtil;
@@ -146,23 +145,6 @@ public abstract class CommandTestCase extends TestCase {
 	public static void printGenerated(String path, String name) throws IOException {
 		String fullpath = Constants.TESTDATA_PATH + "/" + path;
 		LazyClassGen.disassemble(fullpath, name, System.out);
-	}
-
-	/** incremental test case adapter to JUnit */
-	public class IncCase extends IncrementalCase {
-		protected void fail(IMessageHandler handler, String mssg) {
-			assertTrue(mssg, false);
-		}
-
-		protected void message(IMessage.Kind kind, String mssg, IMessageHandler handler) {
-			if ((kind == IMessage.FAIL) || (kind == IMessage.ABORT)) {
-				assertTrue(mssg, false);
-			} else {
-				System.err.println("IncCase " + kind + ": " + mssg); // XXX
-			}
-			super.message(kind, mssg, handler);
-		}
-
 	}
 
 	/** get the location of the org.aspectj.lang & runtime classes */
