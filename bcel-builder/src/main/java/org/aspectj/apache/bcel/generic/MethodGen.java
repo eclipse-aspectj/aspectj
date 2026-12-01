@@ -1137,7 +1137,8 @@ public class MethodGen extends FieldGenOrMethodGen {
 		haveUnpackedParameterAnnotations = true;
 	}
 
-	private List /* AnnotationGen */<AnnotationGen> makeMutableVersion(AnnotationGen[] mutableArray) {
+	@SuppressWarnings("unused")
+	private List<AnnotationGen> makeMutableVersion(AnnotationGen[] mutableArray) {
 		List<AnnotationGen> result = new ArrayList<>();
 		for (AnnotationGen annotationGen : mutableArray) {
 			result.add(new AnnotationGen(annotationGen, getConstantPool(), false));
@@ -1145,6 +1146,7 @@ public class MethodGen extends FieldGenOrMethodGen {
 		return result;
 	}
 
+	@SuppressWarnings("unchecked")
 	public void addParameterAnnotation(int parameterIndex, AnnotationGen annotation) {
 		ensureExistingParameterAnnotationsUnpacked();
 		if (!hasParameterAnnotations) {

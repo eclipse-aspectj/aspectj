@@ -67,6 +67,7 @@ import org.aspectj.apache.bcel.Constants;
  *
  * @author Andy Clement
  */
+@SuppressWarnings("unused")
 public final class Module extends Attribute {
 
 	private static final String[] NO_MODULE_NAMES = {};
