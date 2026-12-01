@@ -198,16 +198,17 @@ public class ClassLoaderWeavingAdaptorTest extends TestCase {
 		JavaClass orangesClass = getClassFrom(oranges);
 		byte[] orangesBytes = orangesClass.getBytes();
 
-		boolean accepted = false;
-		// adaptor.accept(oranges, orangesBytes);
-		// assertFalse("Should not be accepted", accepted);
+		boolean accepted = adaptor.accept(oranges, orangesBytes);
+		assertFalse("Should not be accepted", accepted);
 		TypeMap map = accessTypeMap(adaptor);
 
-		// // The aspect
-		// assertEquals(1, map.getExpendableMap().size());
-
+		// The aspect and Oranges: this exclusion is not a simple one, so Oranges had to be loaded to match it
+		assertEquals(2, map.getExpendableMap().size());
 		// primitives, void and jlObject
 		assertEquals(10, map.getMainMap().size());
+
+		// weaveClass() forgets the delegate of the previous class when it starts on the next one, accept() alone does not
+		adaptor.delegateForCurrentClass = null;
 
 		String apples = "testdata.Apples";
 		JavaClass applesClass = getClassFrom(apples);
@@ -217,23 +218,9 @@ public class ClassLoaderWeavingAdaptorTest extends TestCase {
 		assertTrue("Should be accepted", accepted);
 		map = accessTypeMap(adaptor);
 
-		// // The aspect
-		// assertEquals(1, map.getExpendableMap().size());
-		// // primitives, void and jlObject
-		// assertEquals(10, map.getMainMap().size());
-		//
-		// String apples = "testdata.Apples";
-		// JavaClass applesClass = getClassFrom(apples);
-		// byte[] applesBytes = applesClass.getBytes();
-		//
-		// accepted = adaptor.accept(apples, applesBytes);
-		// assertTrue("Should be accepted", accepted);
-		// map = accessTypeMap(adaptor);
-		//
-		// // The aspect and the Apples type
-		// assertEquals(1, map.getExpendableMap().size());
-		// // primitives, void and jlObject
-		// assertEquals(10, map.getMainMap().size());
+		// The aspect, Oranges and Apples
+		assertEquals(3, map.getExpendableMap().size());
+		assertEquals(10, map.getMainMap().size());
 	}
 
 	private void checkAccept(ClassLoaderWeavingAdaptor adaptor, String name) throws Exception {
@@ -244,13 +231,13 @@ public class ClassLoaderWeavingAdaptorTest extends TestCase {
 		assertTrue("Should be accepted", accepted);
 	}
 
-	private void checkNotAccept(ClassLoaderWeavingAdaptor adaptor, String name) throws Exception {
-		JavaClass clazz = getClassFrom(name);
-		byte[] bytes = clazz.getBytes();
-
-		boolean accepted = adaptor.accept(name, bytes);
-		assertFalse("Should not be accepted", accepted);
-	}
+//	private void checkNotAccept(ClassLoaderWeavingAdaptor adaptor, String name) throws Exception {
+//		JavaClass clazz = getClassFrom(name);
+//		byte[] bytes = clazz.getBytes();
+//
+//		boolean accepted = adaptor.accept(name, bytes);
+//		assertFalse("Should not be accepted", accepted);
+//	}
 
 	/**
 	 * Test how multiple definitions are merged. Each Definition represents a different aop.xml file.

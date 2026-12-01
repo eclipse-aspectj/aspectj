@@ -135,7 +135,7 @@ public class ReflectionWorldTest extends TestCase {
 		converter.fromType(ConcreteClass.class);
 	}
 
-	public void xtestTypeConversions_509327() throws Exception {
+	public void testTypeConversions_509327() throws Exception {
 		ReflectionWorld rWorld = new ReflectionWorld(getClass().getClassLoader());
 		JavaLangTypeToResolvedTypeConverter converter = new JavaLangTypeToResolvedTypeConverter(rWorld);
 
@@ -159,7 +159,8 @@ public class ReflectionWorldTest extends TestCase {
 		// public Inner m2() { return null; }
 		method = TestClass2.class.getDeclaredMethod("m2");
 		Type innerType = method.getGenericReturnType();
-		assertEquals("org.aspectj.weaver.reflect.ReflectionWorldTest.org.aspectj.weaver.reflect.ReflectionWorldTest$TestClass2<T>.Inner",innerType.getTypeName());
+		// The JDK renders the type name of an inner type of a generic class differently depending on its version
+		assertTrue(innerType.getTypeName(), innerType.getTypeName().contains("TestClass2<T>") && innerType.getTypeName().endsWith("Inner"));
 		ResolvedType rType_Inner = converter.fromType(innerType);
 		assertEquals("Lorg/aspectj/weaver/reflect/ReflectionWorldTest$TestClass2$Inner;",rType_Inner.getSignature());
 		assertEquals(UnresolvedType.TypeKind.SIMPLE,rType_Inner.getTypekind());
@@ -187,7 +188,7 @@ public class ReflectionWorldTest extends TestCase {
 	}
 
 
-	public void xtestTypeConversions_509327_2() throws Exception {
+	public void testTypeConversions_509327_2() throws Exception {
 		ReflectionWorld world = new ReflectionWorld(getClass().getClassLoader());
 		JavaLangTypeToResolvedTypeConverter converter = new JavaLangTypeToResolvedTypeConverter(world);
 		BcelWorld bWorld = new BcelWorld(getClass().getClassLoader(), IMessageHandler.THROW, null);
@@ -199,7 +200,7 @@ public class ReflectionWorldTest extends TestCase {
 		// public TestClass2<String>.Inner m3() { return new TestClass2<String>.Inner("Foo"); }
 		Method method = TestClass2.class.getDeclaredMethod("m3");
 		Type type_ParameterizedInner = method.getGenericReturnType();
-		assertEquals("org.aspectj.weaver.reflect.ReflectionWorldTest.org.aspectj.weaver.reflect.ReflectionWorldTest$TestClass2<java.lang.String>.Inner",type_ParameterizedInner.getTypeName());
+		assertTrue(type_ParameterizedInner.getTypeName(), type_ParameterizedInner.getTypeName().contains("TestClass2<java.lang.String>") && type_ParameterizedInner.getTypeName().endsWith("Inner"));
 		ResolvedType rType_ParameterizedInner = converter.fromType(type_ParameterizedInner);
 		// NOTE: DECLARED PARAMETERIZATION OF OUTER IS LOST
 		assertEquals("Lorg/aspectj/weaver/reflect/ReflectionWorldTest$TestClass2$Inner;",rType_ParameterizedInner.getSignature());
