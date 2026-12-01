@@ -330,6 +330,7 @@ public class InterTypeConstructorDeclaration extends InterTypeDeclaration {
 		return new AjAttribute.TypeMunger(munger);
 	}
 
+	@SuppressWarnings("unchecked")
 	public void generateCode(ClassScope classScope, ClassFile classFile) {
 		if (ignoreFurtherInvestigation)
 			return;

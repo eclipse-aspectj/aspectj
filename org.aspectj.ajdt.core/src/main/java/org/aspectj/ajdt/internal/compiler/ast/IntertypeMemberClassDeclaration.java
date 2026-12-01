@@ -91,7 +91,6 @@ public class IntertypeMemberClassDeclaration extends TypeDeclaration {
 		throw new IllegalStateException();
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
 	protected void generateAttributes(ClassFile classFile) {
 		// classFile.extraAttributes.add(new EclipseAttributeAdapter(makeAttribute()));

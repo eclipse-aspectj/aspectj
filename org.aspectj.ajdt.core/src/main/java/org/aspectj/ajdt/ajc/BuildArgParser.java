@@ -252,27 +252,27 @@ public class BuildArgParser extends Main {
 		return buildConfig;
 	}
 
-	private void augmentCheckedClasspaths(List<File> extraPathEntries, String encoding) {
-		if (extraPathEntries.size() == 0) {
-			return;
-		}
-		ArrayList<String> asList = toArrayList(extraPathEntries);
-		List<FileSystem.Classpath> newClasspathEntries = handleClasspath(asList, encoding);
-		FileSystem.Classpath[] newCheckedClasspaths = new FileSystem.Classpath[checkedClasspaths.length + newClasspathEntries.size()];
-		System.arraycopy(checkedClasspaths, 0, newCheckedClasspaths, 0, checkedClasspaths.length);
-		for (int i = 0; i < newClasspathEntries.size();i++) {
-			newCheckedClasspaths[i + checkedClasspaths.length] = newClasspathEntries.get(i);
-		}
-		checkedClasspaths = newCheckedClasspaths;
-	}
+//	private void augmentCheckedClasspaths(List<File> extraPathEntries, String encoding) {
+//		if (extraPathEntries.size() == 0) {
+//			return;
+//		}
+//		ArrayList<String> asList = toArrayList(extraPathEntries);
+//		List<FileSystem.Classpath> newClasspathEntries = handleClasspath(asList, encoding);
+//		FileSystem.Classpath[] newCheckedClasspaths = new FileSystem.Classpath[checkedClasspaths.length + newClasspathEntries.size()];
+//		System.arraycopy(checkedClasspaths, 0, newCheckedClasspaths, 0, checkedClasspaths.length);
+//		for (int i = 0; i < newClasspathEntries.size();i++) {
+//			newCheckedClasspaths[i + checkedClasspaths.length] = newClasspathEntries.get(i);
+//		}
+//		checkedClasspaths = newCheckedClasspaths;
+//	}
 
-	private ArrayList<String> toArrayList(java.util.List<File> files) {
-		ArrayList<String> arrayList = new ArrayList<>();
-		for (File file: files) {
-			arrayList.add(file.getAbsolutePath());
-		}
-		return arrayList;
-	}
+//	private ArrayList<String> toArrayList(java.util.List<File> files) {
+//		ArrayList<String> arrayList = new ArrayList<>();
+//		for (File file: files) {
+//			arrayList.add(file.getAbsolutePath());
+//		}
+//		return arrayList;
+//	}
 
 	@Override
 	public void printVersion() {
@@ -866,18 +866,18 @@ public class BuildArgParser extends Main {
 			// MessageUtil.warn(handler, message);
 		}
 
-		protected File makeFile(File dir, String name) {
-			name = name.replace('/', File.separatorChar);
-			File ret = new File(name);
-			if (dir == null || ret.isAbsolute()) {
-				return ret;
-			}
-			try {
-				dir = dir.getCanonicalFile();
-			} catch (IOException ioe) {
-			}
-			return new File(dir, name);
-		}
+//		protected File makeFile(File dir, String name) {
+//			name = name.replace('/', File.separatorChar);
+//			File ret = new File(name);
+//			if (dir == null || ret.isAbsolute()) {
+//				return ret;
+//			}
+//			try {
+//				dir = dir.getCanonicalFile();
+//			} catch (IOException ioe) {
+//			}
+//			return new File(dir, name);
+//		}
 
 		private void addPairToUnparsed(LinkedList<Arg> args, String arg, int nextArgIndex, String errorMessage) {
 			if (args.size() <= nextArgIndex) {
@@ -890,16 +890,16 @@ public class BuildArgParser extends Main {
 			unparsedArgs.add(nextArg.getValue());
 		}
 
-		private int indexOf(Iterable<Arg> args, String arg) {
-			int index = 0;
-			for (Arg argument : args) {
-				if (arg.equals(argument.getValue())) {
-					return index;
-				}
-				index++;
-			}
-			return -1;
-		}
+//		private int indexOf(Iterable<Arg> args, String arg) {
+//			int index = 0;
+//			for (Arg argument : args) {
+//				if (arg.equals(argument.getValue())) {
+//					return index;
+//				}
+//				index++;
+//			}
+//			return -1;
+//		}
 
 	}
 

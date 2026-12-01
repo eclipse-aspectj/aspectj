@@ -742,6 +742,7 @@ public class EclipseSourceType extends AbstractReferenceTypeDelegate {
 		return annotationAJ;
 	}
 
+	@SuppressWarnings("serial")
 	static class MissingImplementationException extends RuntimeException {
 		MissingImplementationException(String reason) {
 			super(reason);
@@ -1173,6 +1174,7 @@ public class EclipseSourceType extends AbstractReferenceTypeDelegate {
 		return Collections.emptyList();
 	}
 
+	@SuppressWarnings("rawtypes")
 	@Override
 	public Collection getTypeMungers() {
 		return typeMungers;

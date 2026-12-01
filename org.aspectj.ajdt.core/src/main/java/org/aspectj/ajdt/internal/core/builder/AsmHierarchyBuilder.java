@@ -353,7 +353,6 @@ public class AsmHierarchyBuilder extends ASTVisitor {
 	public void endVisit(TypeDeclaration typeDeclaration, CompilationUnitScope scope) {
 		// Is there a package declaration to insert into the model?
 		if (packageDecl != null) {
-			int dotIndex = packageDecl.toString().lastIndexOf('.');
 			String packageString = packageDecl.toString();
 			ProgramElement packageDeclaration = new ProgramElement(activeStructureModel, packageString,
 					IProgramElement.Kind.PACKAGE_DECLARATION, makeLocation(packageDecl), 0, null, null);
@@ -791,7 +790,6 @@ public class AsmHierarchyBuilder extends ASTVisitor {
 			// create Source signature for import
 			peNode.setSourceSignature(genSourceSignature(importRef));
 
-			IProgramElement containingTypeElement = stack.peek();
 			ProgramElement imports = getImportReferencesRoot();
 			imports.addChild(0, peNode);
 			stack.push(peNode);

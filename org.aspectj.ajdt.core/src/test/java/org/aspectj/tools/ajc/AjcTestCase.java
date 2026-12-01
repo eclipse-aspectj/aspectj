@@ -538,8 +538,8 @@ public abstract class AjcTestCase extends TestCase {
 	/**
 	 * Helper method to build a new message list for passing to a MessageSpec.
 	 */
-	protected List newMessageList(Message[] messages) {
-		List ret = new ArrayList();
+	protected List<Message> newMessageList(Message[] messages) {
+		List<Message> ret = new ArrayList<>();
 		Collections.addAll(ret, messages);
 		return ret;
 	}
@@ -1063,11 +1063,12 @@ public abstract class AjcTestCase extends TestCase {
 		}
 	}
 
-	private void addExtra(StringBuilder buff, String type, List messages) {
+	private void addExtra(StringBuilder buff, String type, List<?> messages) {
 		if (!messages.isEmpty()) {
 			buff.append("Unexpected ").append(type).append(" messages:\n");
-			for (Object message : messages)
+			for (Object message : messages) {
 				buff.append("\t").append(message.toString()).append("\n");
+			}
 		}
 	}
 

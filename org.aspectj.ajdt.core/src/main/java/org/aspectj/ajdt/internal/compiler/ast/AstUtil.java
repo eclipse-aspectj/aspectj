@@ -112,6 +112,7 @@ public class AstUtil {
 		return ret;
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public static void setStatements(MethodDeclaration ret, List statements) {
 		ret.statements = (Statement[]) statements.toArray(new Statement[0]);
 	}

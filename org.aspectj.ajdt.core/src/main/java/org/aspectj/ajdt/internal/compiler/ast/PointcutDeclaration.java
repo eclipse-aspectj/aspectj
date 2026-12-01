@@ -245,6 +245,7 @@ public class PointcutDeclaration extends AjMethodDeclaration {
 	 * A pointcut declaration exists in a classfile only as an attibute on the class. Unlike advice and inter-type declarations, it
 	 * has no corresponding method.
 	 */
+	@SuppressWarnings("unchecked")
 	public void generateCode(ClassScope classScope, ClassFile classFile) {
 		this.world = EclipseFactory.fromScopeLookupEnvironment(classScope);
 		if (ignoreFurtherInvestigation)
@@ -264,6 +265,7 @@ public class PointcutDeclaration extends AjMethodDeclaration {
 	 * However, pointcuts can also occur in regular classes and in this case there is no AspectDeclaration to ensure the attribute
 	 * is added. So, this method adds the attribute if someone else hasn't already.
 	 */
+	@SuppressWarnings("unchecked")
 	private void addVersionAttributeIfNecessary(ClassFile classFile) {
 		for (Object o : classFile.extraAttributes) {
 			EclipseAttributeAdapter element = (EclipseAttributeAdapter) o;

@@ -672,7 +672,7 @@ public class AjState implements CompilerConfigurationChangeFlags, TypeDelegateRe
 		int newlyAffectedFiles = 0;
 		for (Map.Entry<File, ReferenceCollection> entry : references.entrySet()) {
 			ReferenceCollection refs = entry.getValue();
-			if (refs != null && refs.includes(qualifiedNames, simpleNames)) {
+			if (refs != null && refs.includes(qualifiedNames, simpleNames, null)) {
 				if (listenerDefined()) {
 					getListener().recordDecision(
 							toString() + ": type " + new String(className) + " is depended upon by '" + entry.getKey() + "'");
@@ -1325,6 +1325,7 @@ public class AjState implements CompilerConfigurationChangeFlags, TypeDelegateRe
 	 * @param sourceFile
 	 * @param cr
 	 */
+	@SuppressWarnings({"rawtypes","unchecked"})
 	private void recordWhetherCompilationUnitDefinedAspect(File sourceFile, CompilationResult cr) {
 		this.sourceFilesDefiningAspects.remove(sourceFile);
 
@@ -2132,7 +2133,7 @@ public class AjState implements CompilerConfigurationChangeFlags, TypeDelegateRe
 
 		for (Map.Entry<File, ReferenceCollection> entry : references.entrySet()) {
 			ReferenceCollection refs = entry.getValue();
-			if (refs != null && refs.includes(qualifiedNames, simpleNames)) {
+			if (refs != null && refs.includes(qualifiedNames, simpleNames, null)) {
 				File file = entry.getKey();
 				if (file.exists()) {
 					if (!lastTimeSources.contains(file)) { // ??? O(n**2)

@@ -61,6 +61,7 @@ public class EclipseAnnotationConvertor {
 		return annotationAJ;
 	}
 
+	@SuppressWarnings("serial")
 	static class MissingImplementationException extends RuntimeException {
 		MissingImplementationException(String reason) {
 			super(reason);
