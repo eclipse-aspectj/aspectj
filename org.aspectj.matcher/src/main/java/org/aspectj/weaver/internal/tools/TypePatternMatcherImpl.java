@@ -25,7 +25,7 @@ public class TypePatternMatcherImpl implements TypePatternMatcher {
 		this.world = world;
 	}
 
-	public boolean matches(Class aClass) {
+	public boolean matches(Class<?> aClass) {
 		ResolvedType rt =
 			ReflectionBasedReferenceTypeDelegateFactory.resolveTypeInWorld(aClass,world);
 		return pattern.matchesStatically(rt);

@@ -65,7 +65,7 @@ public class ReflectionBasedReferenceTypeDelegateFactory {
 	}
 
 	// can return 'null' if we can't find the class
-	private static ReflectionBasedReferenceTypeDelegate create15Delegate(ReferenceType forReferenceType, Class forClass,
+	private static ReflectionBasedReferenceTypeDelegate create15Delegate(ReferenceType forReferenceType, Class<?> forClass,
 			ClassLoader usingClassLoader, World inWorld) {
 		try {
 			Class<?> delegateClass = Class.forName("org.aspectj.weaver.reflect.Java15ReflectionBasedReferenceTypeDelegate");
@@ -189,12 +189,12 @@ public class ReflectionBasedReferenceTypeDelegateFactory {
 		return ret;
 	}
 
-	public static ResolvedMember createHandlerMember(Class exceptionType, Class inType, World inWorld) {
+	public static ResolvedMember createHandlerMember(Class<?> exceptionType, Class<?> inType, World inWorld) {
 		return new ResolvedMemberImpl(org.aspectj.weaver.Member.HANDLER, toResolvedType(inType, (IReflectionWorld) inWorld),
 				Modifier.STATIC, "<catch>", "(" + inWorld.resolve(exceptionType.getName()).getSignature() + ")V");
 	}
 
-	public static ResolvedType resolveTypeInWorld(Class aClass, World aWorld) {
+	public static ResolvedType resolveTypeInWorld(Class<?> aClass, World aWorld) {
 		// classes that represent arrays return a class name that is the signature of the array type, ho-hum...
 		String className = aClass.getName();
 		if (aClass.isArray()) {

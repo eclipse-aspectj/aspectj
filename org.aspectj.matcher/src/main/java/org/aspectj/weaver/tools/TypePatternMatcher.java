@@ -19,5 +19,5 @@ public interface TypePatternMatcher {
 	 * Does this type pattern matcher match the
 	 * given type (Class).
 	 */
-	boolean matches(Class aClass);
+	boolean matches(Class<?> aClass);
 }

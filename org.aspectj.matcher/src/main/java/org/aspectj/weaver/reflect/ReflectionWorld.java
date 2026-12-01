@@ -78,6 +78,7 @@ public class ReflectionWorld extends World implements IReflectionWorld {
 		}
 	}
 
+	@SuppressWarnings("unused")
 	private ReflectionWorld() {
 		// super();
 		// this.setMessageHandler(new ExceptionBasedMessageHandler());
