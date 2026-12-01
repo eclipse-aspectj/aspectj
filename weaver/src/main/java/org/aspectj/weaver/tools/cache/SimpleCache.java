@@ -55,6 +55,7 @@ public class SimpleCache {
 
 	public static final String IMPL_NAME = "shared";
 
+	@SuppressWarnings("unchecked")
 	protected SimpleCache(String folder, boolean enabled) {
 		this.enabled = enabled;
 

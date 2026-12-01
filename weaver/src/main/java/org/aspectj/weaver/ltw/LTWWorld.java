@@ -93,7 +93,7 @@ public class LTWWorld extends BcelWorld implements IReflectionWorld {
 	 *
 	 * @param clazz
 	 */
-	public void loadedClass(Class clazz) {
+	public void loadedClass(Class<?> clazz) {
 	}
 
 	private static final long serialVersionUID = 1;

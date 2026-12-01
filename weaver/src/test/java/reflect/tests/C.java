@@ -15,6 +15,7 @@ package reflect.tests;
  * @author colyer
  * Part of the testdata for the org.aspectj.weaver.reflect tests
  */
+@SuppressWarnings("unused")
 public class C {
 
 	public String foo(Object a) throws Exception {
@@ -27,6 +28,7 @@ public class C {
 	private String s;
 }
 
+@SuppressWarnings({"unused","serial"})
 class D extends C implements java.io.Serializable {
 	public int getNumberOfThingies() { return 0; }
 	private Object o;

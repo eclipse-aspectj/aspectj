@@ -13,7 +13,7 @@ package org.aspectj.weaver.tools;
 public class Jdk14TraceFactory extends TraceFactory {
 
 	@Override
-	public Trace getTrace(Class clazz) {
+	public Trace getTrace(Class<?> clazz) {
 		return new Jdk14Trace(clazz);
 	}
 
