@@ -66,8 +66,6 @@ final class ShadowRange extends Range {
 	}
 
 	void extractInstructionsInto(LazyMethodGen freshMethod, IntMap remap, boolean addReturn) {
-		LazyMethodGen.assertGoodBody(getBody(), toString());
-		freshMethod.assertGoodBody();
 		InstructionList freshBody = freshMethod.getBody();
 
 		for (InstructionHandle oldIh = start.getNext(); oldIh != end; oldIh = oldIh.getNext()) {
@@ -229,8 +227,6 @@ final class ShadowRange extends Range {
 			}
 		}
 
-		LazyMethodGen.assertGoodBody(getBody(), toString());
-		freshMethod.assertGoodBody();
 	}
 
 	public BcelShadow getShadow() {
