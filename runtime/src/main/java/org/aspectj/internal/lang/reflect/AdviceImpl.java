@@ -58,7 +58,7 @@ public class AdviceImpl implements Advice {
 			int syntheticCount = 0;
 			for (Type t : genTypes) {
 				if (t instanceof Class) {
-					if (((Class)t).getPackage().getName().equals(AJC_INTERNAL)) syntheticCount++;
+					if (((Class<?>)t).getPackage().getName().equals(AJC_INTERNAL)) syntheticCount++;
 				}
 			}
 			this.genericParameterTypes = new Type[genTypes.length - syntheticCount];

@@ -11,7 +11,6 @@
  *     Xerox/PARC     initial implementation
  * ******************************************************************/
 
-
 package org.aspectj.lang.reflect;
 import java.lang.reflect.Field;
 
