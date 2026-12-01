@@ -166,6 +166,61 @@ public class BcelWeaverAspectPathTest extends TestCase {
 		assertFalse(isRegisteredAspect(world, "crafted.AspectA"));
 	}
 
+	/**
+	 * The fixture is a jar that is almost all non-aspect classes, which is the case where remembering the candidates pays off
+	 * most: a cold scan reads every entry, whereas a remembered jar only reads its few aspects.
+	 */
+	public void testAspectPathJarIsFasterToAddOnceItHasBeenScanned() throws IOException {
+		final int PLAIN_CLASSES = 100;
+		final int ROUNDS = 10;
+		final double MIN_SPEEDUP = 10.0;
+
+		TestClass[] classes = new TestClass[PLAIN_CLASSES + 1];
+		for (int i = 0; i < PLAIN_CLASSES; i++) {
+			classes[i] = plainClass("crafted.Plain" + i);
+		}
+		classes[PLAIN_CLASSES] = annotationStyleAspect("crafted.Aspect1");
+		File template = jarOf(classes);
+
+		// Each round needs a jar that has not been scanned yet, and the cache is keyed by path, so every round gets its own copy
+		long[] cold = new long[ROUNDS];
+		long[] cached = new long[ROUNDS];
+		for (int round = -1; round < ROUNDS; round++) { // round -1 only warms up the JVM
+			File jar = new File(tempDirectory, "round" + round + ".jar");
+			Files.copy(template.toPath(), jar.toPath());
+
+			long start = System.nanoTime();
+			BcelWorld scanned = addToAspectPath(jar);
+			long coldNanos = System.nanoTime() - start;
+
+			start = System.nanoTime();
+			BcelWorld remembered = addToAspectPath(jar);
+			long cachedNanos = System.nanoTime() - start;
+
+			assertTrue(isRegisteredAspect(scanned, "crafted.Aspect1"));
+			assertTrue(isRegisteredAspect(remembered, "crafted.Aspect1"));
+			if (round >= 0) {
+				cold[round] = coldNanos;
+				cached[round] = cachedNanos;
+			}
+		}
+
+		double coldMillis = median(cold) / 1_000_000.0;
+		double cachedMillis = median(cached) / 1_000_000.0;
+		assertTrue(
+			String.format("Adding a jar that was already scanned should be at least %.1f times faster, but the median was"
+				+ " %.1f ms when scanned and %.1f ms when remembered (%.1f times)", MIN_SPEEDUP, coldMillis, cachedMillis,
+				coldMillis / cachedMillis),
+			coldMillis >= MIN_SPEEDUP * cachedMillis
+		);
+	}
+
+	private static long median(long[] values) {
+		long[] sorted = values.clone();
+		java.util.Arrays.sort(sorted);
+		return sorted[sorted.length / 2];
+	}
+
 	private BcelWorld addToAspectPath(File aspectPathJar, File... classpath) throws IOException {
 		List<String> classpathEntries = new ArrayList<>();
 		for (File classpathEntry : classpath) {
