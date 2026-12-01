@@ -74,6 +74,7 @@ import sun.misc.Unsafe;
  * @author David Knibb
  * @author John Kew
  */
+@SuppressWarnings("restriction")
 public class ClassLoaderWeavingAdaptor extends WeavingAdaptor {
 
 	private final static String AOP_XML = Constants.AOP_USER_XML + ";" + Constants.AOP_AJC_XML + ";" + Constants.AOP_OSGI_XML;

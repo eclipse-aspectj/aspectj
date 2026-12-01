@@ -121,7 +121,7 @@ public class WeavingURLClassLoader extends ExtensibleURLClassLoader implements W
 	/**
 	 * Override to weave class using WeavingAdaptor
 	 */
-	protected Class defineClass(String name, byte[] b, CodeSource cs) throws IOException {
+	protected Class<?> defineClass(String name, byte[] b, CodeSource cs) throws IOException {
 		if (trace.isTraceEnabled()) {
 			trace.enter("defineClass", this, new Object[] { name, b, cs });
 		}
@@ -146,7 +146,7 @@ public class WeavingURLClassLoader extends ExtensibleURLClassLoader implements W
 				trace.error("defineClass", th);
 			}
 		}
-		Class clazz;
+		Class<?> clazz;
 
 		// On error, define the original form of the class and log the issue
 		try {
