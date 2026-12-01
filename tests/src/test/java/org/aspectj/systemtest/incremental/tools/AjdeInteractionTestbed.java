@@ -47,7 +47,7 @@ public class AjdeInteractionTestbed extends TestCase {
 	public static String testdataSrcDir = "../tests/multiIncremental";
 	protected static File sandboxDir;
 
-	private static boolean buildModel;
+//	private static boolean buildModel;
 
 	// Methods for configuring the build
 	public void configureNewProjectDependency(String fromProjectName, String projectItDependsOn) {

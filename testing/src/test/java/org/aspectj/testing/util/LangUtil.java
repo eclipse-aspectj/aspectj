@@ -40,6 +40,7 @@ import org.aspectj.bridge.IMessage;
 /**
  * Misc lang utilities
  */
+@SuppressWarnings({ "removal"})
 public class LangUtil {
 
 	/** Delimiter used by split(String) (and ArrayList.toString()?) */
@@ -707,6 +708,7 @@ public class LangUtil {
 	}
 
 	/** incomplete - need protection domain */
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	private static Object privilegedGetField(final Field field, final Object o) {
 		try {
 			return AccessController.doPrivileged(new PrivilegedExceptionAction() {

@@ -31,10 +31,6 @@ import junit.textui.TestRunner;
  */
 public class StreamGrabberTest extends TestCase {
 
-
-    private static final String ME
-        = "org.aspectj.testing.util.StreamGrabberTest";
-
     /** @param args ignored */
     public static void main(String[] args) throws Exception {
         class C extends TestRunner {
