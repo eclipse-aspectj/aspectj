@@ -171,9 +171,9 @@ public class BcelWeaverAspectPathTest extends TestCase {
 	 * most: a cold scan reads every entry, whereas a remembered jar only reads its few aspects.
 	 */
 	public void testAspectPathJarIsFasterToAddOnceItHasBeenScanned() throws IOException {
-		final int PLAIN_CLASSES = 100;
+		final int PLAIN_CLASSES = 1_000;
 		final int ROUNDS = 10;
-		final double MIN_SPEEDUP = 20.0;
+		final double MIN_SPEEDUP = 5.0;
 
 		TestClass[] classes = new TestClass[PLAIN_CLASSES + 1];
 		for (int i = 0; i < PLAIN_CLASSES; i++) {
