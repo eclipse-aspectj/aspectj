@@ -67,6 +67,7 @@ public class DeclareParentsDeclaration extends DeclareDeclaration {
 		this.isExtends = isExtends;
 	}
 
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		DeclareParentsDeclaration result = new DeclareParentsDeclaration(target/*,declareDecl*/);
 		result.setSourceRange(this.getStartPosition(), this.getLength());
@@ -196,6 +197,7 @@ public class DeclareParentsDeclaration extends DeclareDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
+	@SuppressWarnings("rawtypes")
 	List internalGetChildListProperty(ChildListPropertyDescriptor property) {
 		if (property == PARENTS_TYPE_PATTERNS_LIST_PROPERTY) {
 			return parentTypePatterns();
@@ -211,6 +213,7 @@ public class DeclareParentsDeclaration extends DeclareDeclaration {
 	 * @return the live list of parent type patterns
 	 *    (element type: <code>TypePattern</code>)
 	 */
+	@SuppressWarnings("rawtypes")
 	public List parentTypePatterns() {
 		return this.parentTypePatterns;
 	}

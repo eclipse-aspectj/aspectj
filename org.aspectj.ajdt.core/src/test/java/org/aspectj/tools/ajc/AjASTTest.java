@@ -89,6 +89,7 @@ import org.aspectj.org.eclipse.jdt.core.dom.TypeDeclaration;
  * These are all that is required for an ASTNode, except an implementation of the accept0() method which is tested in
  * ASTVisitorTest.
  */
+@SuppressWarnings({"rawtypes","unchecked"})
 public class AjASTTest extends AjASTTestCase {
 
 	// -------------- DefaultPointcut tests ---------------

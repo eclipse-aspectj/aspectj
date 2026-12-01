@@ -31,7 +31,7 @@ public abstract class DeclareAnnotationDeclaration extends DeclareDeclaration {
 	 *
 	 * @return the property descriptor
 	 */
-	static final ChildPropertyDescriptor internalAnnotationNamePropertyFactory(Class nodeClass) {
+	static final ChildPropertyDescriptor internalAnnotationNamePropertyFactory(Class<?> nodeClass) {
 		return new ChildPropertyDescriptor(nodeClass, "annotationName", SimpleName.class, MANDATORY, NO_CYCLE_RISK); //$NON-NLS-1$
 	}
 
@@ -41,7 +41,7 @@ public abstract class DeclareAnnotationDeclaration extends DeclareDeclaration {
 	 *
 	 * @return the property descriptor
 	 */
-	static final ChildPropertyDescriptor internalPatternNodePropertyFactory(Class nodeClass) {
+	static final ChildPropertyDescriptor internalPatternNodePropertyFactory(Class<?> nodeClass) {
 		return new ChildPropertyDescriptor(nodeClass, "pattern", PatternNode.class, MANDATORY, NO_CYCLE_RISK); //$NON-NLS-1$
 	}
 

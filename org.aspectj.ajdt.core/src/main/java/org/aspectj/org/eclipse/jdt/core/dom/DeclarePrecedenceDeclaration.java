@@ -51,6 +51,7 @@ public class DeclarePrecedenceDeclaration extends DeclareDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		DeclarePrecedenceDeclaration result = new DeclarePrecedenceDeclaration(target);
 		result.setSourceRange(this.getStartPosition(), this.getLength());
@@ -156,6 +157,7 @@ public class DeclarePrecedenceDeclaration extends DeclareDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
+	@SuppressWarnings("rawtypes")
 	List internalGetChildListProperty(ChildListPropertyDescriptor property) {
 		if (property == TYPE_PATTERNS_LIST_PROPERTY) {
 			return typePatterns();
@@ -171,6 +173,7 @@ public class DeclarePrecedenceDeclaration extends DeclareDeclaration {
 	 * @return the live list of type patterns
 	 *    (element type: <code>TypePattern</code>)
 	 */
+	@SuppressWarnings("rawtypes")
 	public List typePatterns() {
 		return this.typePatterns;
 	}

@@ -605,6 +605,7 @@ public class AjASTConverter extends ASTConverter {
 //		return methodDecl;
 //	}
 
+	@SuppressWarnings("rawtypes")
 	public ASTNode convert(DeclareDeclaration declareDecl) {
 		checkCanceled(); // is this line needed?
 		org.aspectj.org.eclipse.jdt.core.dom.DeclareDeclaration declareDeclaration = null;
@@ -4856,6 +4857,7 @@ public class AjASTConverter extends ASTConverter {
 	 * Extracts the type remaining once {@code dimensionsToRemove} dimensions (declared after the variable name) have been removed
 	 * from {@code arrayType}, detaching it from its parent.
 	 */
+	@SuppressWarnings("rawtypes")
 	private ArrayType extractSubArrayType(ArrayType arrayType, int remainingDimensions, int dimensionsToRemove) {
 		int start = arrayType.getStartPosition();
 		List dimensions = arrayType.dimensions();

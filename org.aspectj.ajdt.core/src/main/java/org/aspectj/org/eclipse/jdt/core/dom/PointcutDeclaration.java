@@ -232,6 +232,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
+	@SuppressWarnings("rawtypes")
 	final List internalGetChildListProperty(ChildListPropertyDescriptor property) {
 		if (property == MODIFIERS2_PROPERTY) {
 			return modifiers();
@@ -275,6 +276,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		PointcutDeclaration result = new PointcutDeclaration(target);
 		result.setSourceRange(this.getStartPosition(), this.getLength());
@@ -331,6 +333,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 	 * @return the live list of method parameter declarations
 	 *    (element type: <code>SingleVariableDeclaration</code>)
 	 */
+	@SuppressWarnings("rawtypes")
 	public List parameters() {
 		return this.parameters;
 	}

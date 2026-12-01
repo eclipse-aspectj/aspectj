@@ -38,6 +38,7 @@ import java.util.List;
  *
  * @since 2.0
  */
+@SuppressWarnings({"rawtypes","unchecked"})
 public class AjNaiveASTFlattener extends AjASTVisitor {
 
 	/**

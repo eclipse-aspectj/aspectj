@@ -70,6 +70,7 @@ public class AspectDeclaration extends AjTypeDeclaration {
 	/*
 	 * (omit javadoc for this method) Method declared on ASTNode.
 	 */
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		AspectDeclaration result = new AspectDeclaration(target, null);
 		result.setSourceRange(this.getStartPosition(), this.getLength());
@@ -189,6 +190,7 @@ public class AspectDeclaration extends AjTypeDeclaration {
 		postValueChange(PRIVILEGED_PROPERTY);
 	}
 
+	@SuppressWarnings("rawtypes")
 	public List getAdvice() {
 		// ajh02: method added
 		List bd = bodyDeclarations();

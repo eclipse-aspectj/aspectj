@@ -106,6 +106,7 @@ public class AfterThrowingAdviceDeclaration extends AfterAdviceDeclaration {
 		this.throwing = throwing;
 	}
 
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		AfterThrowingAdviceDeclaration result = new AfterThrowingAdviceDeclaration(target);
 		result.setSourceRange(this.getStartPosition(), this.getLength());

@@ -75,6 +75,7 @@ public class AjTypeDeclaration extends TypeDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		AjTypeDeclaration result = new AjTypeDeclaration(target);
 		result.setSourceRange(this.getStartPosition(), this.getLength());
@@ -155,6 +156,7 @@ public class AjTypeDeclaration extends TypeDeclaration {
 		postValueChange(ASPECT_PROPERTY);
 	}
 
+	@SuppressWarnings("rawtypes")
 	public PointcutDeclaration[] getPointcuts() {
 		// ajh02: method added, currently returning none :-/
 		List bd = bodyDeclarations();

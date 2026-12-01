@@ -190,6 +190,7 @@ public abstract class AdviceDeclaration extends BodyDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
+	@SuppressWarnings("rawtypes")
 	List internalGetChildListProperty(ChildListPropertyDescriptor property) {
 		if (property == PARAMETERS_PROPERTY) {
 			return parameters();
@@ -236,6 +237,7 @@ public abstract class AdviceDeclaration extends BodyDeclaration {
 	 * @return the live list of method parameter declarations
 	 *    (element type: <code>SingleVariableDeclaration</code>)
 	 */
+	@SuppressWarnings("rawtypes")
 	public List parameters() {
 		return this.parameters;
 	}
@@ -247,6 +249,7 @@ public abstract class AdviceDeclaration extends BodyDeclaration {
 	 * @return the live list of exception names
 	 *    (element type: <code>Name</code>)
 	 */
+	@SuppressWarnings("rawtypes")
 	public List thrownExceptions() {
 		return this.thrownExceptions;
 	}

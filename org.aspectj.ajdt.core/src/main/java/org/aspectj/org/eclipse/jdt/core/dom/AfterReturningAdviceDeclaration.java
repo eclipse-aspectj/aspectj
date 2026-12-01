@@ -107,6 +107,7 @@ public class AfterReturningAdviceDeclaration extends AfterAdviceDeclaration {
 		this.returning = returning;
 	}
 
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		AfterReturningAdviceDeclaration result = new AfterReturningAdviceDeclaration(target);
 		result.setSourceRange(this.getStartPosition(), this.getLength());

@@ -123,6 +123,7 @@ public class AroundAdviceDeclaration extends AdviceDeclaration {
 		return super.internalGetSetChildProperty(property, get, child);
 	}
 
+	@SuppressWarnings("rawtypes")
 	final List internalGetChildListProperty(ChildListPropertyDescriptor property) {
 		if (property == aroundTYPE_PARAMETERS_PROPERTY) {
 			return typeParameters();
@@ -130,6 +131,7 @@ public class AroundAdviceDeclaration extends AdviceDeclaration {
 		return super.internalGetChildListProperty(property);
 	}
 
+	@SuppressWarnings("rawtypes")
 	public List typeParameters() {
 		// more efficient than just calling unsupportedIn2() to check
 		if (this.typeParameters == null) {
@@ -205,6 +207,7 @@ public class AroundAdviceDeclaration extends AdviceDeclaration {
 		postReplaceChild(oldChild, type, aroundRETURN_TYPE2_PROPERTY);
 	}
 
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		AroundAdviceDeclaration result = new AroundAdviceDeclaration(target);
 		result.setSourceRange(this.getStartPosition(), this.getLength());

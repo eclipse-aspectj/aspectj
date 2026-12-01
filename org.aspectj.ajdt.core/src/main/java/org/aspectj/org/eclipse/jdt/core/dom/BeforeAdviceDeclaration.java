@@ -22,6 +22,7 @@ public class BeforeAdviceDeclaration extends AdviceDeclaration {
 		super(ast);
 	}
 
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		BeforeAdviceDeclaration result = new BeforeAdviceDeclaration(target);
 		result.setSourceRange(this.getStartPosition(), this.getLength());

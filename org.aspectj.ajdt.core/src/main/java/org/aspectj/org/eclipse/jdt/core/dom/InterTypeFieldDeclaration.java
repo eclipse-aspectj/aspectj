@@ -41,6 +41,7 @@ public class InterTypeFieldDeclaration extends FieldDeclaration {
 		this.onType = onType;
 	}
 
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		InterTypeFieldDeclaration result = new InterTypeFieldDeclaration(target);
 		result.setSourceRange(this.getStartPosition(), this.getLength());

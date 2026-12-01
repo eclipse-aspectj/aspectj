@@ -39,6 +39,7 @@ public class InterTypeMethodDeclaration extends MethodDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		InterTypeMethodDeclaration result = new InterTypeMethodDeclaration(target);
 		result.setSourceRange(this.getStartPosition(), this.getLength());
