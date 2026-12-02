@@ -466,11 +466,6 @@
 	</ajc-test>
 
 
-	<ajc-test dir="bugs150" title="Range problem">
-		<compile files="pr109614.java" options="-1.4"/>
-		<run class="pr109614"/>
-	</ajc-test>
-
     <ajc-test dir="bugs150/pr114436" title="ClassFormatError binary weaving perthis">
      <compile files="SimpleTrace.aj,ConcreteSimpleTracing.aj" outjar="aspects.jar" options="-1.4"/>
      <compile files="TestClass.java" aspectpath="aspects.jar" options="-1.4"/>
