@@ -259,7 +259,7 @@ public class BcelWeaver {
 				}
 
 				// FIXME ASC performance? of this alternative soln.
-				int size = (int) entry.getSize();
+//				int size = (int) entry.getSize();
 				ClassParser parser = new ClassParser(new ByteArrayInputStream(FileUtil.readAsByteArray(inStream)), entry.getName());
 				JavaClass jc = parser.parse();
 				inStream.closeEntry();

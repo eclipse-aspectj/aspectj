@@ -254,7 +254,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on BodyDeclaration.
 	 */
-	@SuppressWarnings("deprecation") // JLS2 API, required by BodyDeclaration
+//	@SuppressWarnings("deprecation") // JLS2 API, required by BodyDeclaration
 	final SimplePropertyDescriptor internalModifiersProperty() {
 		return MODIFIERS_PROPERTY;
 	}

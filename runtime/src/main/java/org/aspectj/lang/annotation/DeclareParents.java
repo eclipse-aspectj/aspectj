@@ -36,7 +36,7 @@ public @interface DeclareParents {
      *
      * @return define the default implementation of interface members (should always be specified)
      */
-    Class defaultImpl() default DeclareParents.class;
+    Class<?> defaultImpl() default DeclareParents.class;
 
     // note - a default of "null" is not allowed,
     // hence the strange default given above.

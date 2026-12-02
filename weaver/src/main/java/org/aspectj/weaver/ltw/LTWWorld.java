@@ -96,7 +96,7 @@ public class LTWWorld extends BcelWorld implements IReflectionWorld {
 	public void loadedClass(Class<?> clazz) {
 	}
 
-	private static final long serialVersionUID = 1;
+//	private static final long serialVersionUID = 1;
 
 	public AnnotationFinder getAnnotationFinder() {
 		return this.annotationFinder;
@@ -107,7 +107,7 @@ public class LTWWorld extends BcelWorld implements IReflectionWorld {
 	 *
 	 * @see org.aspectj.weaver.reflect.IReflectionWorld#resolve(java.lang.Class)
 	 */
-	public ResolvedType resolve(Class aClass) {
+	public ResolvedType resolve(Class<?> aClass) {
 		return ReflectionWorld.resolve(this, aClass);
 	}
 

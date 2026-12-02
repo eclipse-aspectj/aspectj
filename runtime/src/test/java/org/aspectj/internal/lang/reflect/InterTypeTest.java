@@ -54,6 +54,7 @@ public class InterTypeTest extends TestCase {
 		assertEquals(t,itdf.getGenericType());
 	}
 
+	@SuppressWarnings("unused")
 	public void testITDCons() throws ClassNotFoundException, NoSuchMethodException {
 		AjType<InterTypeTest> thisClass = AjTypeSystem.getAjType(InterTypeTest.class);
 		AjType<Runnable> runnable = AjTypeSystem.getAjType(java.lang.Runnable.class);
@@ -69,6 +70,7 @@ public class InterTypeTest extends TestCase {
 		assertEquals(0,itdc.getExceptionTypes().length);
 	}
 
+	@SuppressWarnings("unused")
 	public void testITDMethod() throws NoSuchMethodException {
 		AjType<InterTypeTest> thisClass = AjTypeSystem.getAjType(InterTypeTest.class);
 		AjType<Runnable> runnable = AjTypeSystem.getAjType(java.lang.Runnable.class);

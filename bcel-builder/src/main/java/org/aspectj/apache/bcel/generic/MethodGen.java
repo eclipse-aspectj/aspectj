@@ -1090,6 +1090,7 @@ public class MethodGen extends FieldGenOrMethodGen {
 	 * have been unpacked, these attributes are deleted. (The annotations will be rebuilt as attributes when someone builds a Method
 	 * object out of this MethodGen object).
 	 */
+	@SuppressWarnings("unchecked")
 	private void ensureExistingParameterAnnotationsUnpacked() {
 		if (haveUnpackedParameterAnnotations) {
 			return;

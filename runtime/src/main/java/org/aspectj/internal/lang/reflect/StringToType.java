@@ -47,7 +47,7 @@ public class StringToType {
 			}
 		} catch (ClassNotFoundException e) {
 			// could be a type variable
-			TypeVariable[] tVars = classScope.getTypeParameters();
+			TypeVariable<?>[] tVars = classScope.getTypeParameters();
 			for (TypeVariable<?> tVar : tVars) {
 				if (tVar.getName().equals(typeName)) {
 					return tVar;

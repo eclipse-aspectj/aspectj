@@ -141,7 +141,7 @@ public class ReflectionWorld extends World implements IReflectionWorld {
 		return annotationFinder;
 	}
 
-	public ResolvedType resolve(Class aClass) {
+	public ResolvedType resolve(Class<?> aClass) {
 		return resolve(this, aClass);
 	}
 

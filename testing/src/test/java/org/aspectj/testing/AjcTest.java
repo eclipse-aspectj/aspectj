@@ -33,7 +33,7 @@ public class AjcTest {
 	private static boolean is12VMOrGreater = LangUtil.isVMGreaterOrEqual(12);
 	private static boolean is13VMOrGreater = LangUtil.isVMGreaterOrEqual(13);
 	private static boolean is14VMOrGreater = LangUtil.isVMGreaterOrEqual(14);
-	private static boolean is15VMOrGreater = LangUtil.isVMGreaterOrEqual(15);
+//	private static boolean is15VMOrGreater = LangUtil.isVMGreaterOrEqual(15);
 
 	private List<ITestStep> testSteps = new ArrayList<>();
 

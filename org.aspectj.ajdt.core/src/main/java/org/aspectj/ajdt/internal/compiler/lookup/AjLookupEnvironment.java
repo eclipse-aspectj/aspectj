@@ -699,7 +699,7 @@ public class AjLookupEnvironment extends LookupEnvironment implements AnonymousC
 				}
 			}
 
-			boolean needOldStyleWarning = (info != null && info.isOldStyle());
+//			boolean needOldStyleWarning = (info != null && info.isOldStyle());
 
 			onType.clearInterTypeMungers();
 			onType.ensureConsistent();

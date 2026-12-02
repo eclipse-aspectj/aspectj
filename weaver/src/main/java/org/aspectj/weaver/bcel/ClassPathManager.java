@@ -343,6 +343,10 @@ public class ClassPathManager {
 				this.jrtFsPath = jrtFsPath;
 				this.fs = fs;
 			}
+			
+			public String getJrtFsPath() {
+				return this.jrtFsPath;
+			}
 		}
 
 		public JImageEntry(String jrtFsPath) {

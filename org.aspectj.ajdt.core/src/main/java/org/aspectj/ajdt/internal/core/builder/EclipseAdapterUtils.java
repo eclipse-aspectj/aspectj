@@ -28,6 +28,7 @@ import org.aspectj.weaver.World;
 public class EclipseAdapterUtils {
 
 	// XXX some cut-and-paste from eclipse sources
+	@SuppressWarnings("unused")
 	public static String makeLocationContext(ICompilationUnit compilationUnit, IProblem problem) {
 		// Extract the erroneous token plus some context around it from the beginning of the first to the end of the last
 		// problematic line. Usually, it will be a single line, but not necessarily. After extraction, highlight the

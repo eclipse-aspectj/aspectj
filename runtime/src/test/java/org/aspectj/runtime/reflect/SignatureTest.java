@@ -46,8 +46,7 @@ public class SignatureTest extends TestCase {
 
 		field = res.getClass().getDeclaredField("toStringCacheRef");
 		field.setAccessible(true);
-		Reference ref = (Reference)field.get(res);
-
+		Reference<?> ref = (Reference<?>)field.get(res);
 		ref.clear();
 		assertEquals(shortString,msi.toShortString());
 

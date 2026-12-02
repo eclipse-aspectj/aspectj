@@ -38,6 +38,7 @@ public class AjTypeSystem {
 		 * @param fromClass the class for which to discover the AjType
 		 * @return the AjType corresponding to the input class
 		 */
+		@SuppressWarnings("unchecked")
 		public static <T> AjType<T> getAjType(Class<T> fromClass) {
 			WeakReference<AjType<?>> weakRefToAjType =  ajTypes.get(fromClass);
 			if (weakRefToAjType!=null) {

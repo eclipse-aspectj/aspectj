@@ -97,6 +97,7 @@ public class Java15AnnotationFinder implements AnnotationFinder, ArgNameFinder {
 		this.world = aWorld;
 	}
 
+	@SuppressWarnings("unchecked")
 	public Object getAnnotation(ResolvedType annotationType, Object onObject) {
 		try {
 			Class<? extends Annotation> annotationClass = (Class<? extends Annotation>) Class.forName(annotationType.getName(),
@@ -110,6 +111,7 @@ public class Java15AnnotationFinder implements AnnotationFinder, ArgNameFinder {
 		return null;
 	}
 
+	@SuppressWarnings("unchecked")
 	public Object getAnnotationFromClass(ResolvedType annotationType, Class<?> aClass) {
 		try {
 			Class<? extends Annotation> annotationClass = (Class<? extends Annotation>) Class.forName(annotationType.getName(),
@@ -123,6 +125,7 @@ public class Java15AnnotationFinder implements AnnotationFinder, ArgNameFinder {
 		return null;
 	}
 
+	@SuppressWarnings("unchecked")
 	public Object getAnnotationFromMember(ResolvedType annotationType, Member aMember) {
 		if (!(aMember instanceof AccessibleObject))
 			return null;

@@ -324,6 +324,7 @@ class Foo<T> {
 	class XX { int xx; }
 }
 
+@SuppressWarnings("rawtypes")
 class Goo extends Foo {
   @interface IX {}
 

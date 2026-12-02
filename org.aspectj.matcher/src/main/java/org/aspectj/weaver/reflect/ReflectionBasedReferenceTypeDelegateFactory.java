@@ -128,7 +128,7 @@ public class ReflectionBasedReferenceTypeDelegateFactory {
 		if (reflectMember instanceof Method) {
 			return createResolvedMethod((Method) reflectMember, inWorld);
 		} else if (reflectMember instanceof Constructor) {
-			return createResolvedConstructor((Constructor) reflectMember, inWorld);
+			return createResolvedConstructor((Constructor<?>) reflectMember, inWorld);
 		} else {
 			return createResolvedField((Field) reflectMember, inWorld);
 		}
@@ -158,7 +158,7 @@ public class ReflectionBasedReferenceTypeDelegateFactory {
 		return ret;
 	}
 
-	public static ResolvedMember createStaticInitMember(Class forType, World inWorld) {
+	public static ResolvedMember createStaticInitMember(Class<?> forType, World inWorld) {
 		return new ResolvedMemberImpl(org.aspectj.weaver.Member.STATIC_INITIALIZATION, toResolvedType(forType,
 				(IReflectionWorld) inWorld), Modifier.STATIC, UnresolvedType.VOID, "<clinit>", UnresolvedType.NONE,
 				UnresolvedType.NONE);
@@ -208,7 +208,7 @@ public class ReflectionBasedReferenceTypeDelegateFactory {
 		return aWorld.resolve(aClass);
 	}
 
-	private static ResolvedType[] toResolvedTypeArray(Class[] classes, World inWorld) {
+	private static ResolvedType[] toResolvedTypeArray(Class<?>[] classes, World inWorld) {
 		ResolvedType[] ret = new ResolvedType[classes.length];
 		for (int i = 0; i < ret.length; i++) {
 			ret[i] = ((IReflectionWorld) inWorld).resolve(classes[i]);

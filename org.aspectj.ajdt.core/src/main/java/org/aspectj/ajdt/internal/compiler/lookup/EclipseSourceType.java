@@ -1174,7 +1174,7 @@ public class EclipseSourceType extends AbstractReferenceTypeDelegate {
 		return Collections.emptyList();
 	}
 
-	@SuppressWarnings("rawtypes")
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	@Override
 	public Collection getTypeMungers() {
 		return typeMungers;

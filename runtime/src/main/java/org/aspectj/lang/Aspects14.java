@@ -148,7 +148,8 @@ public class Aspects14 {
         return checkAspectOf(method, aspectClass);
     }
 
-    private static Method checkAspectOf(Method method, Class<?> aspectClass) throws NoSuchMethodException {
+    @SuppressWarnings("deprecation")
+	private static Method checkAspectOf(Method method, Class<?> aspectClass) throws NoSuchMethodException {
         method.setAccessible(true);
         if (!method.isAccessible()
             || !Modifier.isPublic(method.getModifiers())
@@ -175,7 +176,8 @@ public class Aspects14 {
         return checkHasAspect(method, aspectClass);
     }
 
-    private static Method checkHasAspect(Method method, Class<?> aspectClass) throws NoSuchMethodException {
+    @SuppressWarnings("deprecation")
+	private static Method checkHasAspect(Method method, Class<?> aspectClass) throws NoSuchMethodException {
         method.setAccessible(true);
         if (!method.isAccessible()
             || !Modifier.isPublic(method.getModifiers())

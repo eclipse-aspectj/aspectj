@@ -179,7 +179,7 @@ class JoinPointImpl implements ProceedingJoinPoint {
 		// expect in the adviceBindings array. We may or may not be expecting
 		// the first value to be a new this or a new target... (see pr126167)
 		int flags = ac.getFlags();
-		boolean unset = (flags & 0x100000) != 0;
+//		boolean unset = (flags & 0x100000) != 0;
 		boolean thisTargetTheSame = (flags & 0x010000) != 0;
 		boolean hasThis = (flags & 0x001000) != 0;
 		boolean bindsThis = (flags & 0x000100) != 0;

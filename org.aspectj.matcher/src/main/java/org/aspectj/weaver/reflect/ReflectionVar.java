@@ -129,7 +129,7 @@ public final class ReflectionVar extends Var {
 			Object[] args,
 			Member subject,
 			Member withinCode,
-			Class withinType) {
+			Class<?> withinType) {
 		switch( this.varType) {
 		case THIS_VAR: return thisObject;
 		case TARGET_VAR: return targetObject;

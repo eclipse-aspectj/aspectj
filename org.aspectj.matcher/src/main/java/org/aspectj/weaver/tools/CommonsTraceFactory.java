@@ -14,6 +14,7 @@ import org.apache.commons.logging.LogFactory;
 //OPTIMIZE move out of main weaver for now?
 public class CommonsTraceFactory extends TraceFactory {
 
+	@SuppressWarnings("unused")
 	private LogFactory logFactory = LogFactory.getFactory();
 
 	public Trace getTrace(Class<?> clazz) {

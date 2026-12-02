@@ -12,6 +12,7 @@ import java.io.Serializable;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
 
+@SuppressWarnings("serial")
 public class $Proxy1 extends Proxy implements MessageService {
 
 	protected $Proxy1(InvocationHandler arg0) {

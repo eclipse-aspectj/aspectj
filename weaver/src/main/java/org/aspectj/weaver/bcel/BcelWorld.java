@@ -760,7 +760,7 @@ public class BcelWorld extends World implements Repository {
 	}
 
 	@Override
-	public JavaClass loadClass(Class clazz) throws ClassNotFoundException {
+	public JavaClass loadClass(Class<?> clazz) throws ClassNotFoundException {
 		throw new RuntimeException("Not implemented");
 	}
 
