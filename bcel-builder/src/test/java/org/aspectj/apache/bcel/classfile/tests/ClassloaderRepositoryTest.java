@@ -78,6 +78,20 @@ public class ClassloaderRepositoryTest extends TestCase {
 		}
 	}
 
+	public void testMissesAreReported() throws Exception {
+		ClassLoaderRepository.useSharedCache = false;
+		ClassLoaderRepository repository = setupRepository();
+
+		repository.loadClass("java.lang.String");
+		assertEquals(1, repository.reportStats()[ClassLoaderRepository.STATS_MISSES]);
+		assertEquals(0, repository.reportStats()[ClassLoaderRepository.STATS_CACHE_HITS_LOCAL]);
+
+		repository.loadClass("java.lang.String");
+		assertEquals(1, repository.reportStats()[ClassLoaderRepository.STATS_MISSES]);
+		assertEquals(1, repository.reportStats()[ClassLoaderRepository.STATS_CACHE_HITS_LOCAL]);
+		assertTrue(repository.report(), repository.report().contains("Cache misses: 1."));
+	}
+
 	// ClassLoaderRepository.ignoreCacheClearRequests
 	public void testIgnoreCacheClearRequests() throws Exception {
 		ClassLoaderRepository.useSharedCache = false;

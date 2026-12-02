@@ -279,6 +279,7 @@ public class ClassLoaderRepository implements Repository {
 		sb.append(" Total time spent loading: " + timeSpentLoading + "ms.");
 		sb.append(" Time spent manipulating URLs: " + timeManipulatingURLs + "ms.");
 		sb.append(" Classes loaded: " + classesLoadedCount + ".");
+		sb.append(" Cache misses: " + misses + ".");
 		if (useSharedCache) {
 			sb.append(" Shared cache size: " + sharedCache.size());
 			sb.append(" Shared cache (hits/missDueToEviction): (" + cacheHitsShared + "/" + sharedCache.evictedMisses() + ").");
@@ -299,13 +300,15 @@ public class ClassLoaderRepository implements Repository {
 	public final static int STATS_MISS_LOCAL_EVICTED = 6;
 	public final static int STATS_SHARED_CACHE_SIZE = 7;
 	public final static int STATS_UNAVAILABLE_CLASSES_CACHE_HITS = 8;
+	public final static int STATS_MISSES = 9;
 
 	/**
 	 * Returns an array of the stats, for testing. Use the STATS_ constants for the positions. The cache hits and misses of the
 	 * shared cache, and the size of the shared cache, are shared by all repositories, the others are for this repository.
+	 * The misses are the lookups that found the class in neither cache and so had to load it.
 	 */
 	public long[] reportStats() {
-		long[] stats = new long[STATS_UNAVAILABLE_CLASSES_CACHE_HITS + 1];
+		long[] stats = new long[STATS_MISSES + 1];
 		stats[STATS_TIME_SPENT_LOADING] = timeSpentLoading;
 		stats[STATS_TIME_MANIPULATING_URLS] = timeManipulatingURLs;
 		stats[STATS_CLASSES_LOADED] = classesLoadedCount;
@@ -315,6 +318,7 @@ public class ClassLoaderRepository implements Repository {
 		stats[STATS_MISS_LOCAL_EVICTED] = missLocalEvicted;
 		stats[STATS_SHARED_CACHE_SIZE] = sharedCache.size();
 		stats[STATS_UNAVAILABLE_CLASSES_CACHE_HITS] = unavailableClassesCacheHits;
+		stats[STATS_MISSES] = misses;
 		return stats;
 	}
 
