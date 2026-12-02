@@ -166,12 +166,6 @@ public class Aj implements ClassPreProcessor {
 			hashValue = loaderHashCode + sysHashCode + loaderClass.hashCode();
 		}
 
-		public ClassLoader getClassLoader() {
-			ClassLoader instance = (ClassLoader) get();
-			// Assert instance!=null - shouldn't be asked for after a GC of the referent has occurred !
-			return instance;
-		}
-
 		@Override
 		public boolean equals(Object obj) {
 			if (!(obj instanceof AdaptorKey)) {

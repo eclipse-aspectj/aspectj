@@ -24,12 +24,10 @@ import java.util.Stack;
 import java.util.StringTokenizer;
 
 import org.aspectj.ajdt.internal.compiler.CompilationResultDestinationManager;
-import org.aspectj.ajdt.internal.compiler.ast.AdviceDeclaration;
 import org.aspectj.ajdt.internal.compiler.ast.AspectDeclaration;
 import org.aspectj.ajdt.internal.compiler.ast.DeclareDeclaration;
 import org.aspectj.ajdt.internal.compiler.ast.InterTypeDeclaration;
 import org.aspectj.ajdt.internal.compiler.ast.InterTypeFieldDeclaration;
-import org.aspectj.ajdt.internal.compiler.ast.PointcutDeclaration;
 import org.aspectj.ajdt.internal.compiler.lookup.AjLookupEnvironment;
 import org.aspectj.ajdt.internal.compiler.lookup.EclipseFactory;
 import org.aspectj.asm.AsmManager;
@@ -65,15 +63,9 @@ import org.aspectj.weaver.BCException;
 import org.aspectj.weaver.Member;
 import org.aspectj.weaver.ResolvedMember;
 import org.aspectj.weaver.ResolvedType;
-import org.aspectj.weaver.UnresolvedType;
-import org.aspectj.weaver.World;
-import org.aspectj.weaver.patterns.AndPointcut;
 import org.aspectj.weaver.patterns.Declare;
 import org.aspectj.weaver.patterns.DeclareAnnotation;
 import org.aspectj.weaver.patterns.DeclareParents;
-import org.aspectj.weaver.patterns.OrPointcut;
-import org.aspectj.weaver.patterns.Pointcut;
-import org.aspectj.weaver.patterns.ReferencePointcut;
 import org.aspectj.weaver.patterns.TypePatternList;
 
 /**
@@ -530,9 +522,6 @@ public class AsmHierarchyBuilder extends ASTVisitor {
 		formatter.genLabelAndKind(methodDeclaration, peNode); // will set the
 		// name
 		genBytecodeInfo(methodDeclaration, peNode);
-		List<ReferencePointcut> namedPointcuts = genNamedPointcuts(methodDeclaration);
-		// if (shouldAddUsesPointcut)
-		// addUsesPointcutRelationsForNode(peNode, namedPointcuts, methodDeclaration);
 
 		if (methodDeclaration instanceof DeclareDeclaration) {
 			DeclareDeclaration dDeclaration = (DeclareDeclaration) methodDeclaration;
@@ -602,89 +591,6 @@ public class AsmHierarchyBuilder extends ASTVisitor {
 
 		stack.push(peNode);
 		return true;
-	}
-
-	// private void addUsesPointcutRelationsForNode(IProgramElement peNode, List namedPointcuts, MethodDeclaration declaration) {
-	// for (Iterator it = namedPointcuts.iterator(); it.hasNext();) {
-	// ReferencePointcut rp = (ReferencePointcut) it.next();
-	// ResolvedMember member = getPointcutDeclaration(rp, declaration);
-	// if (member != null) {
-	// IRelationship foreward = AsmManager.getDefault().getRelationshipMap().get(peNode.getHandleIdentifier(),
-	// IRelationship.Kind.USES_POINTCUT, "uses pointcut", false, true);
-	// IProgramElement forwardIPE = AsmManager.getDefault().getHierarchy().findElementForSourceLine(
-	// member.getSourceLocation());
-	// foreward.addTarget(AsmManager.getDefault().getHandleProvider().createHandleIdentifier(forwardIPE));
-	//
-	// IRelationship back = AsmManager.getDefault().getRelationshipMap().get(
-	// AsmManager.getDefault().getHandleProvider().createHandleIdentifier(forwardIPE),
-	// IRelationship.Kind.USES_POINTCUT, "pointcut used by", false, true);
-	// back.addTarget(peNode.getHandleIdentifier());
-	// }
-	// }
-	// }
-
-	private ResolvedMember getPointcutDeclaration(ReferencePointcut rp, MethodDeclaration declaration) {
-		EclipseFactory factory = ((AjLookupEnvironment) declaration.scope.environment()).factory;
-		World world = factory.getWorld();
-		UnresolvedType onType = rp.onType;
-		if (onType == null) {
-			if (declaration.binding != null) {
-				Member member = factory.makeResolvedMember(declaration.binding);
-				onType = member.getDeclaringType();
-			} else {
-				return null;
-			}
-		}
-		ResolvedMember[] members = onType.resolve(world).getDeclaredPointcuts();
-		if (members != null) {
-			for (ResolvedMember member : members) {
-				if (member.getName().equals(rp.name)) {
-					return member;
-				}
-			}
-		}
-		return null;
-	}
-
-	/**
-	 * @param methodDeclaration
-	 * @return all of the named pointcuts referenced by the PCD of this declaration
-	 */
-	private List<ReferencePointcut> genNamedPointcuts(MethodDeclaration methodDeclaration) {
-		List<ReferencePointcut> pointcuts = new ArrayList<>();
-		if (methodDeclaration instanceof AdviceDeclaration) {
-			if (((AdviceDeclaration) methodDeclaration).pointcutDesignator != null) {
-				addAllNamed(((AdviceDeclaration) methodDeclaration).pointcutDesignator.getPointcut(), pointcuts);
-			}
-		} else if (methodDeclaration instanceof PointcutDeclaration) {
-			if (((PointcutDeclaration) methodDeclaration).pointcutDesignator != null) {
-				addAllNamed(((PointcutDeclaration) methodDeclaration).pointcutDesignator.getPointcut(), pointcuts);
-			}
-		}
-		return pointcuts;
-	}
-
-	/**
-	 * @param left
-	 * @param pointcuts
-	 *            accumulator for named pointcuts
-	 */
-	private void addAllNamed(Pointcut pointcut, List<ReferencePointcut> pointcuts) {
-		if (pointcut == null) {
-			return;
-		}
-		if (pointcut instanceof ReferencePointcut) {
-			ReferencePointcut rp = (ReferencePointcut) pointcut;
-			pointcuts.add(rp);
-		} else if (pointcut instanceof AndPointcut) {
-			AndPointcut ap = (AndPointcut) pointcut;
-			addAllNamed(ap.getLeft(), pointcuts);
-			addAllNamed(ap.getRight(), pointcuts);
-		} else if (pointcut instanceof OrPointcut) {
-			OrPointcut op = (OrPointcut) pointcut;
-			addAllNamed(op.getLeft(), pointcuts);
-			addAllNamed(op.getRight(), pointcuts);
-		}
 	}
 
 	private String genSourceSignature(MethodDeclaration methodDeclaration) {

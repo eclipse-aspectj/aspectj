@@ -343,7 +343,6 @@ public class InterTypeMethodDeclaration extends InterTypeDeclaration {
 
 		MethodBinding methodBinding = introducedMethod;
 		TypeBinding[] parameters = methodBinding.parameters;
-		int length = parameters.length;
 		int resolvedPosition;
 		if (methodBinding.isStatic())
 			resolvedPosition = 0;

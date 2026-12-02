@@ -227,16 +227,20 @@ public class EclipseFactory {
 
 		if (binding instanceof WildcardBinding) {
 			WildcardBinding eWB = (WildcardBinding) binding;
+			
+			// The bound is only known by its signature here: for '? extends E' the type variable E is correct in name only
+			
+			// Currently we've decided to get rid of all this - truly unnecessary?
 			// Repair the bound
 			// e.g. If the bound for the wildcard is a typevariable, e.g. '? extends E' then
 			// the type variable in the unresolvedtype will be correct only in name. In that
 			// case let's set it correctly based on the one in the eclipse WildcardBinding
-			UnresolvedType theBound = null;
-			if (eWB.bound instanceof TypeVariableBinding) {
-				theBound = fromTypeVariableBinding((TypeVariableBinding) eWB.bound);
-			} else {
-				theBound = fromBinding(eWB.bound);
-			}
+//			UnresolvedType theBound = null;
+//			if (eWB.bound instanceof TypeVariableBinding) {
+//				theBound = fromTypeVariableBinding((TypeVariableBinding) eWB.bound);
+//			} else {
+//				theBound = fromBinding(eWB.bound);
+//			}
 			// if (eWB.boundKind == WildCard.SUPER) {
 			//
 			// }
