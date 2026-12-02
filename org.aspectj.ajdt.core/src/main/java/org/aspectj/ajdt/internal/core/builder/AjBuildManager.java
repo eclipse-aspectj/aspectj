@@ -1368,17 +1368,19 @@ public class AjBuildManager implements IOutputClassFileNameProvider, IBinarySour
 
                 try {
                     String version = null;
-                    Manifest manifest = new JarFile(p).getManifest();
-                    if (manifest == null) {
-                        ret = "no manifest found in " + p.getAbsolutePath() + ", expected " + Version.getText();
-                        continue;
-                    }
-                    Attributes attr = manifest.getAttributes("org/aspectj/lang/");
-                    if (null != attr) {
-                        version = attr.getValue(Attributes.Name.IMPLEMENTATION_VERSION);
-                        if (null != version) {
-                            version = version.trim();
-                        }
+                    try (JarFile jarFile = new JarFile(p)) {
+	                    Manifest manifest = jarFile.getManifest();
+	                    if (manifest == null) {
+	                        ret = "no manifest found in " + p.getAbsolutePath() + ", expected " + Version.getText();
+	                        continue;
+	                    }
+	                    Attributes attr = manifest.getAttributes("org/aspectj/lang/");
+	                    if (null != attr) {
+	                        version = attr.getValue(Attributes.Name.IMPLEMENTATION_VERSION);
+	                        if (null != version) {
+	                            version = version.trim();
+	                        }
+	                    }
                     }
                     // assume that users of development aspectjrt.jar know what they're doing
                     if (version != null && (Version.DEVELOPMENT.equals(version) || version.endsWith("-SNAPSHOT"))) {

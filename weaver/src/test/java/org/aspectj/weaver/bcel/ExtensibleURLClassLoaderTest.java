@@ -11,32 +11,31 @@ package org.aspectj.weaver.bcel;
 import junit.framework.TestCase;
 
 import java.io.IOException;
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 
 public class ExtensibleURLClassLoaderTest extends TestCase {
-  /**
-   * Simple regression test for <a href="https://github.com/eclipse-aspectj/aspectj/issues/266">GitHub issue 266</a>
-   */
-  public void testClassNotFoundExceptionHasRootCauseOnIOException() throws URISyntaxException, MalformedURLException {
-    ExtensibleURLClassLoader extensibleURLClassLoader = new MockExtensibleURLClassLoader(
-      new URL[] { new URI("file://dummy").toURL() },
-      null
-    );
-    ClassNotFoundException classNotFoundException = null;
-    try {
-      extensibleURLClassLoader.findClass(getClass().getName().replace('.', '/'));
-    } catch (ClassNotFoundException e) {
-      classNotFoundException = e;
-    }
-    assertNotNull(classNotFoundException);
-    Throwable cause = classNotFoundException.getCause();
-    assertNotNull(cause);
-    assertTrue(cause instanceof IOException);
-    assertEquals("uh-oh", cause.getMessage());
-  }
+  	/**
+	 * Simple regression test for
+	 * <a href="https://github.com/eclipse-aspectj/aspectj/issues/266">GitHub issue
+	 * 266</a>
+  	 * @throws IOException 
+	 */
+	public void testClassNotFoundExceptionHasRootCauseOnIOException() throws URISyntaxException, IOException {
+		ClassNotFoundException classNotFoundException = null;
+		try (ExtensibleURLClassLoader extensibleURLClassLoader = new MockExtensibleURLClassLoader(
+				new URL[] { new URI("file://dummy").toURL() }, null)) {
+			extensibleURLClassLoader.findClass(getClass().getName().replace('.', '/'));
+		} catch (ClassNotFoundException e) {
+			classNotFoundException = e;
+		}
+		assertNotNull(classNotFoundException);
+		Throwable cause = classNotFoundException.getCause();
+		assertNotNull(cause);
+		assertTrue(cause instanceof IOException);
+		assertEquals("uh-oh", cause.getMessage());
+	}
 
   static class MockExtensibleURLClassLoader extends ExtensibleURLClassLoader {
     public MockExtensibleURLClassLoader(URL[] urls, ClassLoader parent) {
