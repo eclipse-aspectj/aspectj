@@ -12,13 +12,24 @@
 package org.aspectj.weaver;
 
 import java.io.File;
-import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
 import java.io.PrintStream;
 import java.net.URL;
+import java.nio.channels.Channels;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
 
 import org.aspectj.bridge.IMessage;
 import org.aspectj.bridge.IMessageHolder;
@@ -40,6 +51,8 @@ public class Dump {
 	// private static final DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
 	// private static final DateFormat timeFormat = new SimpleDateFormat("HHmmss.SSS");
 	private static final String FILENAME_SUFFIX = "txt";
+	/* Alternative names tried when something already occupies the one built from the clock */
+	private static final int FILENAME_ATTEMPTS = 10;
 
 	public static final String UNKNOWN_FILENAME = "Unknown";
 	public static final String DUMP_EXCLUDED = "Excluded";
@@ -388,19 +401,45 @@ public class Dump {
 		}
 
 		Date now = new Date();
-		fileName = FILENAME_PREFIX + "." + new SimpleDateFormat("yyyyMMdd").format(now) + "."
-				+ new SimpleDateFormat("HHmmss.SSS").format(now) + "." + FILENAME_SUFFIX;
-		try {
+		String nameStem = FILENAME_PREFIX + "." + new SimpleDateFormat("yyyyMMdd").format(now) + "."
+				+ new SimpleDateFormat("HHmmss.SSS").format(now);
+		for (int attempt = 0; print == null && attempt < FILENAME_ATTEMPTS; attempt++) {
+			fileName = (attempt == 0 ? nameStem : nameStem + "-" + attempt) + "." + FILENAME_SUFFIX;
 			File file = new File(directory, fileName);
-			print = new PrintStream(new FileOutputStream(file), true);
-			trace.info("Dumping to " + file.getAbsolutePath());
-		} catch (Exception ex) {
+			try {
+				print = new PrintStream(openDumpStream(file), true);
+				trace.info("Dumping to " + file.getAbsolutePath());
+			} catch (FileAlreadyExistsException nameTaken) {
+				// Something already sits at that name: take the next one rather than write through it
+			} catch (Exception ex) {
+				break;
+			}
+		}
+		if (print == null) {
 			print = System.err;
 			trace.info("Dumping to stderr");
 			fileName = UNKNOWN_FILENAME;
 		}
 
 		lastDumpFileName = fileName;
+	}
+
+	/**
+	 * A dump holds this JVM's system properties, command line and classpath, so it is created readable by its owner alone
+	 * where the platform has POSIX permissions. The name is built only from the clock, so CREATE_NEW also keeps the dump from
+	 * being written through a file or symlink that is already sitting at that name.
+	 */
+	static OutputStream openDumpStream(File file) throws IOException {
+		Set<StandardOpenOption> options = EnumSet.of(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+		return Channels.newOutputStream(Files.newByteChannel(file.toPath(), options, ownerOnlyFileAttributes()));
+	}
+
+	private static FileAttribute<?>[] ownerOnlyFileAttributes() {
+		if (!FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+			return new FileAttribute<?>[0];
+		}
+		return new FileAttribute<?>[] { PosixFilePermissions
+				.asFileAttribute(EnumSet.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE)) };
 	}
 
 	public void close() {
