@@ -72,7 +72,7 @@
                 <configuration>
                   <url>https://archive.apache.org/dist/ant/binaries/${lib.ant.artifact}-bin.zip</url>
                   <outputDirectory>ant</outputDirectory>
-                  <sha1>3fa9f816a0c4c63249efad8e6225f2e83794f0c0</sha1>
+                  <sha1>94ed9d65bc38246384af1078d546566fde050b2d</sha1>
                 </configuration>
               </execution>
               <execution>
@@ -84,7 +84,7 @@
                 <configuration>
                   <url>https://archive.apache.org/dist/ant/source/${lib.ant.artifact}-src.zip</url>
                   <outputDirectory>ant</outputDirectory>
-                  <sha1>b9f3c8c31bb6c9069ad5b655059a17769af12f20</sha1>
+                  <sha1>55539289051bd897b8bbdcb0364dab14c2b618ca</sha1>
                 </configuration>
               </execution>
             </executions>
