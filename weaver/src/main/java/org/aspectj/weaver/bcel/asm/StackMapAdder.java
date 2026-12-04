@@ -11,6 +11,7 @@
  * ******************************************************************/
 package org.aspectj.weaver.bcel.asm;
 
+import org.aspectj.weaver.BCException;
 import org.aspectj.weaver.ResolvedType;
 import org.aspectj.weaver.UnresolvedType;
 import org.aspectj.weaver.World;
@@ -46,11 +47,17 @@ public class StackMapAdder {
 			return cw.toByteArray();
 		} catch (Throwable t) {
 			// If in here fixing an error about version, change the ASMX in class above!
-			System.err.println("AspectJ Internal Error: unable to add stackmap attributes to class '"+classname+"'. " + t.getMessage());
-			t.printStackTrace();
-			AsmDetector.isAsmAround = false;
-			AsmDetector.rootCause = t;
-			return data;
+			if (t instanceof ClassNotFoundException || t instanceof NoClassDefFoundError) {
+				// ASM itself cannot be used, so remember that: LazyClassGen reports it for every class that needs stackmaps
+				System.err.println("AspectJ Internal Error: unable to add stackmap attributes to class '"+classname+"'. " + t.getMessage());
+				t.printStackTrace();
+				AsmDetector.isAsmAround = false;
+				AsmDetector.rootCause = t;
+				return data;
+			}
+			// A problem with this class only. Do not return it without stackmaps (it would fail verification later) and
+			// do not stop other classes from being woven.
+			throw new BCException("unable to add stackmap attributes to class '" + classname + "'. " + t.getMessage(), t);
 		}
 	}
 
@@ -81,6 +88,9 @@ public class StackMapAdder {
 
 		public AspectJConnectClassWriter(ClassReader cr, World w) {
 			super(cr, ClassWriter.COMPUTE_FRAMES); // passing in cr is necessary so cpool isnt modified (see 2.2.4 of asm doc)
+			// Lift all ASM-imposed limits (ASM 9.11 added them), trust the input: weaving can make a method much bigger than
+			// it was in the source, and otherwise some valid code cannot be woven (see GitHub issue 393)
+			setComputeLimits(Integer.MAX_VALUE, Long.MAX_VALUE);
 			this.world = w;
 		}
 
