@@ -23,6 +23,8 @@ import java.io.OutputStream;
 import java.io.PrintStream;
 import java.io.StringBufferInputStream;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -448,6 +450,56 @@ public class FileUtilTest extends TestCase {
 		assertTrue(0 == f.list().length);
 		f.delete();
 		assertTrue(!f.exists());
+	}
+
+	public void testDeleteContentsDoesNotFollowSymlinks() throws IOException {
+		File tempDir = FileUtil.getTempDir("testDeleteContentsDoesNotFollowSymlinks");
+		tempFiles.add(tempDir);
+		File outside = new File(tempDir, "outside");
+		assertTrue(outside.mkdirs());
+		File keep = new File(outside, "keep.txt");
+		assertTrue(keep.createNewFile());
+
+		File cleaned = new File(tempDir, "cleaned");
+		assertTrue(cleaned.mkdirs());
+		File link = new File(cleaned, "link");
+		if (!makeSymlink(link, outside)) {
+			return;
+		}
+
+		FileUtil.deleteContents(cleaned);
+		assertTrue("deleted through the symlink", keep.exists());
+		assertTrue("symlink not removed", !Files.exists(link.toPath(), LinkOption.NOFOLLOW_LINKS));
+	}
+
+	public void testDeleteContentsOfSymlinkRemovesOnlyTheLink() throws IOException {
+		File tempDir = FileUtil.getTempDir("testDeleteContentsOfSymlink");
+		tempFiles.add(tempDir);
+		File outside = new File(tempDir, "outside");
+		assertTrue(outside.mkdirs());
+		File keep = new File(outside, "keep.txt");
+		assertTrue(keep.createNewFile());
+
+		// as the zipped and flat cache backings do with their data file when reading it fails
+		File dataFile = new File(tempDir, "cached.zip");
+		if (!makeSymlink(dataFile, outside)) {
+			return;
+		}
+
+		FileUtil.deleteContents(dataFile);
+		assertTrue("deleted through the symlink", keep.exists());
+		assertTrue("symlink not removed", !Files.exists(dataFile.toPath(), LinkOption.NOFOLLOW_LINKS));
+	}
+
+	/** @return false if symbolic links cannot be created here, so the caller should skip the test */
+	private boolean makeSymlink(File link, File target) {
+		try {
+			Files.createSymbolicLink(link.toPath(), target.toPath());
+			return true;
+		} catch (IOException | UnsupportedOperationException e) {
+			log("cannot create symbolic link " + link + ": " + e);
+			return false;
+		}
 	}
 
 	public void testLineSeek() {
