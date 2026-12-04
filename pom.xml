@@ -428,7 +428,7 @@
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-javadoc-plugin</artifactId>
-					<version>3.6.3</version>
+					<version>3.12.0</version>
 					<!--
 						FIXME: This configuration works with JDK 16, but throws errors on other JDK versions, e.g. 14. It looks as
 						 if the Maven Javadoc plugin does not do a particularly good job applying the plugin settings in a way
@@ -438,6 +438,16 @@
 					<configuration>
 						<!-- TODO: Include 'aj' package for ASM-renamed contained in aspectjtools? -->
 						<subpackages>org.aspectj</subpackages>
+						<!--
+							Since version 3.7, the 'jar' goal writes to target/reports/apidocs. Keep target/apidocs, where the 'filter-javadocs'
+							and 'copy-javadoc-to-dist' executions expect the generated HTML.
+						-->
+						<outputDirectory>${project.build.directory}</outputDirectory>
+						<!--
+							From version 3.11.3 and JDK 23, the plugin omits the standard web fonts (javadoc option no-fonts), but the
+							generated stylesheet.css still imports them. Keep generating them.
+						-->
+						<disableNoFonts>true</disableNoFonts>
 						<!-- Deactivate doclint checks in order to suppress errors -->
 						<doclint>none</doclint>
 						<!-- Generate class use xref, making javadocs considerably bigger, but also more informative -->
