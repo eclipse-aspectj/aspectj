@@ -472,21 +472,40 @@ public class FileUtilTest extends TestCase {
 		assertTrue("symlink not removed", !Files.exists(link.toPath(), LinkOption.NOFOLLOW_LINKS));
 	}
 
-	public void testDeleteContentsOfSymlinkRemovesOnlyTheLink() throws IOException {
-		File tempDir = FileUtil.getTempDir("testDeleteContentsOfSymlink");
+	/** The directory given is followed, as it is named by the caller: a cache directory may itself be a link */
+	public void testDeleteContentsFollowsASymlinkGivenAsTheDirectory() throws IOException {
+		File tempDir = FileUtil.getTempDir("testDeleteContentsFollowsSymlinkedDir");
+		tempFiles.add(tempDir);
+		File real = new File(tempDir, "real");
+		assertTrue(real.mkdirs());
+		File entry = new File(real, "entry.txt");
+		assertTrue(entry.createNewFile());
+		File link = new File(tempDir, "link");
+		if (!makeSymlink(link, real)) {
+			return;
+		}
+
+		assertEquals(1, FileUtil.deleteContents(link));
+		assertTrue("contents not deleted", !entry.exists());
+		assertTrue("directory removed", real.isDirectory());
+		assertTrue("symlink removed", Files.isSymbolicLink(link.toPath()));
+	}
+
+	public void testDeleteWithoutFollowingLinksRemovesOnlyTheLink() throws IOException {
+		File tempDir = FileUtil.getTempDir("testDeleteWithoutFollowingLinks");
 		tempFiles.add(tempDir);
 		File outside = new File(tempDir, "outside");
 		assertTrue(outside.mkdirs());
 		File keep = new File(outside, "keep.txt");
 		assertTrue(keep.createNewFile());
 
-		// as the zipped and flat cache backings do with their data file when reading it fails
+		// as the cache backings do with a data file they found in the cache directory
 		File dataFile = new File(tempDir, "cached.zip");
 		if (!makeSymlink(dataFile, outside)) {
 			return;
 		}
 
-		FileUtil.deleteContents(dataFile);
+		FileUtil.deleteWithoutFollowingLinks(dataFile);
 		assertTrue("deleted through the symlink", keep.exists());
 		assertTrue("symlink not removed", !Files.exists(dataFile.toPath(), LinkOption.NOFOLLOW_LINKS));
 	}

@@ -220,7 +220,7 @@ public abstract class AsynchronousFileCacheBacking extends AbstractIndexedFileCa
     }
 
     protected void executeClearCommand () throws Exception {
-        FileUtil.deleteContents(getIndexFile());
+        FileUtil.deleteWithoutFollowingLinks(getIndexFile());
         FileUtil.deleteContents(getCacheDirectory());
     }
 

@@ -15,6 +15,8 @@ package org.aspectj.weaver.tools.cache;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -29,6 +31,25 @@ public class ZippedFileCacheBackingTest extends AsynchronousFileCacheBackingTest
 
     public ZippedFileCacheBackingTest() {
         super();
+    }
+
+    /** A link planted as the data file must be removed, without emptying the directory it points to */
+    public void testDataFileThatIsASymlinkToADirectoryIsNotFollowed () throws Exception {
+        File outside = Files.createTempDirectory("ajOutside").toFile();
+        File keep = new File(outside, "keep.txt");
+        assertTrue(keep.createNewFile());
+        File zipFile = getZipFile();
+        try {
+            Files.createSymbolicLink(zipFile.toPath(), outside.toPath());
+        } catch (IOException | UnsupportedOperationException e) {
+            return; // cannot create symbolic links here
+        }
+
+        // it cannot be read as a zip file, so it is deleted
+        createFileBacking(getCacheDir());
+
+        assertTrue("deleted through the symlink", keep.exists());
+        assertFalse("link not removed", Files.exists(zipFile.toPath(), LinkOption.NOFOLLOW_LINKS));
     }
 
     public void testReadIndex () throws Exception {

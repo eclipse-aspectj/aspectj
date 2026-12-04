@@ -79,7 +79,7 @@ public class ZippedFileCacheBacking extends AsynchronousFileCacheBacking {
                             e);
             }
 
-            FileUtil.deleteContents(outFile);
+            FileUtil.deleteWithoutFollowingLinks(outFile);
             return;
         }
 
@@ -99,7 +99,7 @@ public class ZippedFileCacheBacking extends AsynchronousFileCacheBacking {
                             e);
             }
 
-            FileUtil.deleteContents(outFile);
+            FileUtil.deleteWithoutFollowingLinks(outFile);
         }
     }
 
@@ -117,7 +117,7 @@ public class ZippedFileCacheBacking extends AsynchronousFileCacheBacking {
                             e);
             }
 
-            FileUtil.deleteContents(outFile);
+            FileUtil.deleteWithoutFollowingLinks(outFile);
             return;
         }
 
@@ -137,7 +137,7 @@ public class ZippedFileCacheBacking extends AsynchronousFileCacheBacking {
                             e);
             }
 
-            FileUtil.deleteContents(outFile);
+            FileUtil.deleteWithoutFollowingLinks(outFile);
         }
     }
 
@@ -165,7 +165,7 @@ public class ZippedFileCacheBacking extends AsynchronousFileCacheBacking {
         }
 
         if (!okEntries) {
-            FileUtil.deleteContents(dataFile);
+            FileUtil.deleteWithoutFollowingLinks(dataFile);
 
             if (!entriesMap.isEmpty()) {
                 entriesMap.clear();
@@ -296,7 +296,7 @@ public class ZippedFileCacheBacking extends AsynchronousFileCacheBacking {
 
     public static final void writeZipClassBytes (File file, Map<String,byte[]> entriesMap) throws IOException {
         if (entriesMap.isEmpty()) {
-            FileUtil.deleteContents(file);
+            FileUtil.deleteWithoutFollowingLinks(file);
             return;
         }
 

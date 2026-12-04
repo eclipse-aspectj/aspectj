@@ -504,7 +504,8 @@ public class FileUtil {
 	}
 
 	/**
-	 * Recursively delete the contents of dir, but not the dir itself
+	 * Recursively delete the contents of dir, but not the dir itself. If dir is a symbolic link to a directory it is followed,
+	 * but a symbolic link found inside is deleted, not followed.
 	 *
 	 * @return the total number of files deleted
 	 */
@@ -537,7 +538,7 @@ public class FileUtil {
 		if ((!dir.exists()) || (!dir.canWrite())) {
 			return 0;
 		}
-		if (!isRealDirectory(dir)) {
+		if (!dir.isDirectory()) { // dir itself is followed if it is a link: the caller named it
 			dir.delete();
 			return 1;
 		}
@@ -565,6 +566,30 @@ public class FileUtil {
             }
         }
 		return result;
+	}
+
+	/**
+	 * Deletes a file, or the contents of a directory, that was found inside a directory being cleaned up, as opposed to
+	 * {@link #deleteContents(File)}, which follows a symbolic link given as its argument. If the entry is a symbolic link the
+	 * link itself is deleted and what it points to is left alone, so a link planted in a shared directory cannot be used to
+	 * empty some other directory.
+	 *
+	 * @return the number of entries deleted, as for {@link #deleteContents(File)}
+	 */
+	public static int deleteWithoutFollowingLinks(File entry) {
+		if (isSymbolicLink(entry)) {
+			entry.delete();
+			return 1;
+		}
+		return deleteContents(entry);
+	}
+
+	private static boolean isSymbolicLink(File file) {
+		try {
+			return Files.isSymbolicLink(file.toPath());
+		} catch (RuntimeException e) { // e.g. InvalidPathException
+			return false;
+		}
 	}
 
 	/**
