@@ -296,7 +296,7 @@ public class BcelWorld extends World implements Repository {
 		return ret;
 	}
 
-	public BcelWorld(List classPath, IMessageHandler handler, ICrossReferenceHandler xrefHandler) {
+	public BcelWorld(List<String> classPath, IMessageHandler handler, ICrossReferenceHandler xrefHandler) {
 		// this.aspectPath = new ClassPathManager(aspectPath, handler);
 		this.classPath = new ClassPathManager(classPath, handler);
 		setMessageHandler(handler);
@@ -760,7 +760,7 @@ public class BcelWorld extends World implements Repository {
 	}
 
 	@Override
-	public JavaClass loadClass(Class clazz) throws ClassNotFoundException {
+	public JavaClass loadClass(Class<?> clazz) throws ClassNotFoundException {
 		throw new RuntimeException("Not implemented");
 	}
 
@@ -804,7 +804,6 @@ public class BcelWorld extends World implements Repository {
 		List<ResolvedType> newParents = p.findMatchingNewParents(onType, true);
 		if (!newParents.isEmpty()) {
 			didSomething = true;
-			BcelObjectType classType = BcelWorld.getBcelObjectType(onType);
 			// System.err.println("need to do declare parents for: " + onType);
 			for (ResolvedType newParent : newParents) {
 				// We set it here so that the imminent matching for ITDs can

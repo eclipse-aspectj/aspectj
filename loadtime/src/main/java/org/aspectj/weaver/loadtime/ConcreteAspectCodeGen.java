@@ -101,6 +101,7 @@ public class ConcreteAspectCodeGen {
 	/**
 	 * Aspect perClause, used for direct munging of aspectOf artifacts
 	 */
+	@SuppressWarnings("unused")
 	private PerClause perclause;
 
 	/**

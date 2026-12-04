@@ -41,6 +41,7 @@ import org.aspectj.weaver.bcel.UtilityTestCase;
 import org.aspectj.weaver.bcel.WeaveOrderTestCase;
 import org.aspectj.weaver.bcel.WorldTestCase;
 import org.aspectj.weaver.bcel.ZipTestCase;
+import org.aspectj.weaver.bcel.asm.StackMapAdderTest;
 import org.aspectj.weaver.patterns.AnnotationPatternMatchingTestCase;
 import org.aspectj.weaver.patterns.AnnotationPatternTestCase;
 import org.aspectj.weaver.patterns.ConcretizationTestCase;
@@ -134,6 +135,7 @@ public class WeaverModuleTests extends TestCase {
 		suite.addTestSuite(WeaveOrderTestCase.class);
 		suite.addTestSuite(WorldTestCase.class);
 		suite.addTestSuite(ZipTestCase.class);
+		suite.addTestSuite(StackMapAdderTest.class);
 		suite.addTestSuite(TypeXTestCase.class);
 
 		suite.addTestSuite(AnnotationPatternMatchingTestCase.class);

@@ -328,7 +328,7 @@ public class ReferenceTypeTestCase extends TestCase {
 		assertTrue(ajArrayListOfNumber.isCoerceableFrom(ajListOfSomethingNumberish));
 
 		// void around(): execution(* C.m2(..)) && args(List<? extends Number>){}//: Should match (it does)
-		listOfSomethingNumberish = listOfSomethingNumberish;
+		// Verify: listOfSomethingNumberish = listOfSomethingNumberish;
 		assertTrue(ajListOfSomethingNumberish.isAssignableFrom(ajListOfSomethingNumberish));
 
 		// void around(): execution(* C.m2(..)) && args(ArrayList<? extends Number>){}//: Should runtime check (it does!)
@@ -405,7 +405,7 @@ public class ReferenceTypeTestCase extends TestCase {
 		assertFalse(ajArrayListOfInteger.isCoerceableFrom(ajListOfNumber));
 
 		// void around(): execution(* C.m3(..)) && args(List<Number>){}//: Should match (it does)
-		listOfNumber = listOfNumber;
+		// Verify: listOfNumber = listOfNumber;
 		assertTrue(ajListOfNumber.isAssignableFrom(ajListOfNumber));
 
 		// void around(): execution(* C.m3(..)) && args(ArrayList<Number>){}//: Should runtime match (it does)

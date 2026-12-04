@@ -17,7 +17,7 @@ import java.util.Stack;
 
 public interface ThreadStack {
 
-	Stack getThreadStack();
+	Stack<?> getThreadStack();
 	void removeThreadStack();
 
 }

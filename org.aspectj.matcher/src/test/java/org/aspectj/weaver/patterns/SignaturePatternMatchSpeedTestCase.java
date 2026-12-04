@@ -146,10 +146,6 @@ public class SignaturePatternMatchSpeedTestCase extends PatternsTestCase {
 		return new PatternParser(pattern).parseMethodOrConstructorSignaturePattern();
 	}
 
-	private SignaturePattern makeFieldPat(String pattern) {
-		return new PatternParser(pattern).parseFieldSignaturePattern();
-	}
-
 	private void checkSerialization(SignaturePattern p) throws IOException {
 		ByteArrayOutputStream bo = new ByteArrayOutputStream();
 		ConstantPoolSimulator cps = new ConstantPoolSimulator();

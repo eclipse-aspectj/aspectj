@@ -12,7 +12,6 @@
 package org.aspectj.org.eclipse.jdt.core.dom;
 
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -30,24 +29,22 @@ public class AjTypeDeclaration extends TypeDeclaration {
 	public static final SimplePropertyDescriptor ASPECT_PROPERTY =
 		new SimplePropertyDescriptor(TypeDeclaration.class, "aspect", boolean.class, MANDATORY); //$NON-NLS-1$
 
-	protected static List ajPROPERTY_DESCRIPTORS_2_0;
-	protected static List ajPROPERTY_DESCRIPTORS_3_0;
+	protected static List<StructuralPropertyDescriptor> ajPROPERTY_DESCRIPTORS_2_0;
+	protected static List<StructuralPropertyDescriptor> ajPROPERTY_DESCRIPTORS_3_0;
 
 
 	// Need to fix up the property lists created during the super's static initializer
 	static {
 		// Need to fix up the property lists created during the super's static initializer
-		List temporary = new ArrayList();
-		createPropertyList(TypeDeclaration.class, temporary);
+		StructuralPropertyList temporary = new StructuralPropertyList(TypeDeclaration.class, 0);
 		temporary.addAll(PROPERTY_DESCRIPTORS_2_0);
-		addProperty(ASPECT_PROPERTY, temporary);
-		ajPROPERTY_DESCRIPTORS_2_0 = reapPropertyList(temporary);
+		temporary.add(ASPECT_PROPERTY);
+		ajPROPERTY_DESCRIPTORS_2_0 = temporary.reap();
 
-		temporary.clear();
-		createPropertyList(TypeDeclaration.class, temporary);
+		temporary = new StructuralPropertyList(TypeDeclaration.class, 0);
 		temporary.addAll(PROPERTY_DESCRIPTORS_3_0);
-		addProperty(ASPECT_PROPERTY, temporary);
-		ajPROPERTY_DESCRIPTORS_3_0 = reapPropertyList(temporary);
+		temporary.add(ASPECT_PROPERTY);
+		ajPROPERTY_DESCRIPTORS_3_0 = temporary.reap();
 	}
 
 	/**
@@ -78,30 +75,22 @@ public class AjTypeDeclaration extends TypeDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		AjTypeDeclaration result = new AjTypeDeclaration(target);
 		result.setSourceRange(this.getStartPosition(), this.getLength());
 		result.setJavadoc(
 			(Javadoc) ASTNode.copySubtree(target, getJavadoc()));
-		if (this.ast.apiLevel == AST.JLS2_INTERNAL) {
-			result.internalSetModifiers(getModifiers());
-			result.setSuperclass(
-					(Name) ASTNode.copySubtree(target, getSuperclass()));
-			result.superInterfaces().addAll(
-					ASTNode.copySubtrees(target, superInterfaces()));
-		}
 		result.setInterface(isInterface());
 		result.setAspect(isAspect());
 		result.setName((SimpleName) getName().clone(target));
-		if (this.ast.apiLevel >= AST.JLS3) {
-			result.modifiers().addAll(ASTNode.copySubtrees(target, modifiers()));
-			result.typeParameters().addAll(
-					ASTNode.copySubtrees(target, typeParameters()));
-			result.setSuperclassType(
-					(Type) ASTNode.copySubtree(target, getSuperclassType()));
-			result.superInterfaceTypes().addAll(
-					ASTNode.copySubtrees(target, superInterfaceTypes()));
-		}
+		result.modifiers().addAll(ASTNode.copySubtrees(target, modifiers()));
+		result.typeParameters().addAll(
+				ASTNode.copySubtrees(target, typeParameters()));
+		result.setSuperclassType(
+				(Type) ASTNode.copySubtree(target, getSuperclassType()));
+		result.superInterfaceTypes().addAll(
+				ASTNode.copySubtrees(target, superInterfaceTypes()));
 		result.bodyDeclarations().addAll(
 			ASTNode.copySubtrees(target, bodyDeclarations()));
 		return result;
@@ -134,7 +123,7 @@ public class AjTypeDeclaration extends TypeDeclaration {
  	 * {@link StructuralPropertyDescriptor})
  	 * @since 3.0
  	 */
- 	public static List propertyDescriptors(int apiLevel) {
+ 	public static List<StructuralPropertyDescriptor> propertyDescriptors(int apiLevel) {
  		if (apiLevel == AST.JLS2_INTERNAL) {
  			return ajPROPERTY_DESCRIPTORS_2_0;
  		} else {
@@ -167,6 +156,7 @@ public class AjTypeDeclaration extends TypeDeclaration {
 		postValueChange(ASPECT_PROPERTY);
 	}
 
+	@SuppressWarnings("rawtypes")
 	public PointcutDeclaration[] getPointcuts() {
 		// ajh02: method added, currently returning none :-/
 		List bd = bodyDeclarations();

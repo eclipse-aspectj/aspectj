@@ -20,7 +20,7 @@ public class Jdk14Trace extends AbstractTrace {
 	private Logger logger;
 	private String name;
 
-	public Jdk14Trace (Class clazz) {
+	public Jdk14Trace (Class<?> clazz) {
 		super(clazz);
 		this.name = clazz.getName();
 		this.logger = Logger.getLogger(name);

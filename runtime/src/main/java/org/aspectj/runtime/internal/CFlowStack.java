@@ -49,7 +49,7 @@ import org.aspectj.runtime.internal.cflowstack.ThreadStackFactoryImpl11;
  * a Hashtable of threads->stacks.
  *
  */
-
+@SuppressWarnings({"rawtypes","unchecked"})
 public class CFlowStack {
 
 	private static ThreadStackFactory tsFactory;
@@ -72,7 +72,7 @@ public class CFlowStack {
         getThreadStack().push(obj);
     }
 
-    public void pushInstance(Object obj) {
+	public void pushInstance(Object obj) {
         getThreadStack().push(new CFlow(obj));
     }
 

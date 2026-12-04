@@ -41,7 +41,7 @@ import org.aspectj.util.FileUtil;
  * Main taskdef class for the AspectJ 1.0 compiler, <code>ajc</code>.
  * See the README and examples/build.xml for more information.
  */
-@SuppressWarnings("deprecation")
+@SuppressWarnings({"unused","deprecation"})
 public class Ajc10 extends MatchingTask {
 
     private static final List<String> VALID_XOPTIONS;
@@ -53,10 +53,10 @@ public class Ajc10 extends MatchingTask {
     }
     //protected boolean version;
     protected boolean source14;
-    protected Set ignoredOptions;
+    protected Set<String> ignoredOptions;
     protected Commandline cmd;
     protected Commandline vmcmd;
-    private int threads = -1;
+	private int threads = -1;
     private File destdir;
     private File workingdir;
     private Path internalclasspath;
@@ -375,7 +375,7 @@ public class Ajc10 extends MatchingTask {
     public void reset() {
         //version = false;
         source14 = false;
-        ignoredOptions = new HashSet();
+        ignoredOptions = new HashSet<>();
         cmd = new Commandline();
         vmcmd = new Commandline();
         threads = -1;

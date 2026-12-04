@@ -22,6 +22,7 @@ public class TypeAnnotationGen {
 	public static final TypeAnnotationGen[] NO_TYPE_ANNOTATIONS = new TypeAnnotationGen[0];
 	public static final int[] NO_TYPE_PATH = new int[0];
 
+	@SuppressWarnings("unused")
 	private ConstantPool cpool;
 
 	private TypeAnnotationGen(ConstantPool cpool) {

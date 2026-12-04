@@ -243,6 +243,7 @@ public class InterTypeMethodDeclaration extends InterTypeDeclaration {
 		return new AjAttribute.TypeMunger(munger);
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public void generateCode(ClassScope classScope, ClassFile classFile) {
 		if (ignoreFurtherInvestigation) {
@@ -342,7 +343,6 @@ public class InterTypeMethodDeclaration extends InterTypeDeclaration {
 
 		MethodBinding methodBinding = introducedMethod;
 		TypeBinding[] parameters = methodBinding.parameters;
-		int length = parameters.length;
 		int resolvedPosition;
 		if (methodBinding.isStatic())
 			resolvedPosition = 0;

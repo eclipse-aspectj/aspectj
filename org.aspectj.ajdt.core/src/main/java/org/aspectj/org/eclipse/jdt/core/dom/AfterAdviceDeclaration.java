@@ -22,6 +22,7 @@ public class AfterAdviceDeclaration extends AdviceDeclaration {
 		super(ast);
 	}
 
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		AfterAdviceDeclaration result = new AfterAdviceDeclaration(target);
 		result.setSourceRange(this.getStartPosition(), this.getLength());
@@ -31,7 +32,9 @@ public class AfterAdviceDeclaration extends AdviceDeclaration {
 			ASTNode.copySubtrees(target, parameters()));
 		result.thrownExceptions().addAll(
 			ASTNode.copySubtrees(target, thrownExceptions()));
-		result.setPointcut(getPointcut());
+		if (getPointcut() != null) {
+			result.setPointcut((PointcutDesignator) ASTNode.copySubtree(target, getPointcut()));
+		}
 		result.setBody(
 			(Block) ASTNode.copySubtree(target, getBody()));
 		return result;

@@ -78,6 +78,7 @@ public class ReflectionWorld extends World implements IReflectionWorld {
 		}
 	}
 
+	@SuppressWarnings("unused")
 	private ReflectionWorld() {
 		// super();
 		// this.setMessageHandler(new ExceptionBasedMessageHandler());
@@ -140,7 +141,7 @@ public class ReflectionWorld extends World implements IReflectionWorld {
 		return annotationFinder;
 	}
 
-	public ResolvedType resolve(Class aClass) {
+	public ResolvedType resolve(Class<?> aClass) {
 		return resolve(this, aClass);
 	}
 

@@ -57,9 +57,7 @@ public class WeavingURLClassLoaderTest extends TestCase {
 	public void testLoadClass() {
 		setSystemProperty(WeavingURLClassLoader.WEAVING_ASPECT_PATH, "");
 		setSystemProperty(WeavingURLClassLoader.WEAVING_CLASS_PATH, CLASSES_JAR);
-		WeavingURLClassLoader loader = new WeavingURLClassLoader(getClass().getClassLoader());
-
-		try {
+		try (WeavingURLClassLoader loader = new WeavingURLClassLoader(getClass().getClassLoader())) {
 			Class<?> clazz = loader.loadClass("LTWHelloWorld");
 			invokeMain(clazz, new String[] {});
 		} catch (Exception ex) {
@@ -285,11 +283,8 @@ public class WeavingURLClassLoaderTest extends TestCase {
 		URL aspects = FileUtil.getFileURL(new File(ADVICE_ASPECTS));
 		URL[] classURLs = new URL[] { aspects, aspectjrt };
 		URL[] aspectURLs = new URL[] { aspects };
-
-		WeavingURLClassLoader loader = new WeavingURLClassLoader(classURLs, aspectURLs, getClass().getClassLoader());
-		loader.addURL(classes);
-
-		try {
+		try (WeavingURLClassLoader loader = new WeavingURLClassLoader(classURLs, aspectURLs, getClass().getClassLoader())) {
+			loader.addURL(classes);
 			Class<?> clazz = loader.loadClass("LTWHelloWorld");
 			invokeMain(clazz, new String[] { "LTWAspect" });
 		} catch (Exception ex) {
@@ -308,9 +303,7 @@ public class WeavingURLClassLoaderTest extends TestCase {
 
 		classURLs = new URL[] { classes };
 		aspectURLs = new URL[] {};
-		WeavingURLClassLoader child = new WeavingURLClassLoader(classURLs, aspectURLs, parent);
-
-		try {
+		try (WeavingURLClassLoader child = new WeavingURLClassLoader(classURLs, aspectURLs, parent)) {
 			Class<?> clazz = child.loadClass("LTWHelloWorld");
 			invokeMain(clazz, new String[] { "LTWAspect" });
 		} catch (Exception ex) {
@@ -327,10 +320,9 @@ public class WeavingURLClassLoaderTest extends TestCase {
 		setSystemProperty(WeavingURLClassLoader.WEAVING_ASPECT_PATH, ADVICE_ASPECTS+File.pathSeparator+new File(ASPECTJRT).toString());
 		setSystemProperty(WeavingURLClassLoader.WEAVING_CLASS_PATH,
 				CLASSES_JAR + File.pathSeparator + new File(ASPECTJRT).toString());
-		WeavingURLClassLoader loader = new WeavingURLClassLoader(getClass().getClassLoader());
-		Class<?> loadClass = loader.loadClass("org.aspectj.lang.JoinPoint$StaticPart");
-		System.out.println("JPSP: " + loadClass);
-		try {
+		try (WeavingURLClassLoader loader = new WeavingURLClassLoader(getClass().getClassLoader())) {
+			Class<?> loadClass = loader.loadClass("org.aspectj.lang.JoinPoint$StaticPart");
+			assertNotNull(loadClass);
 			Class<?> clazz = loader.loadClass("LTWHelloWorld");
 			invokeMain(clazz, new String[] { "LTWAspect" });
 			fail("Expecting java.lang.NoClassDefFoundError");
@@ -419,10 +411,10 @@ public class WeavingURLClassLoaderTest extends TestCase {
 		URL aspects = FileUtil.getFileURL(new File(TEST_BASE + "/aspectNoExt"));
 		URL[] classURLs = new URL[] { aspects, classes, aspectjrt };
 		URL[] aspectURLs = new URL[] { aspects };
-		WeavingURLClassLoader loader = new WeavingURLClassLoader(classURLs, aspectURLs, getClass().getClassLoader());
-
-		Class<?> clazz = loader.loadClass("packag.Main");
-		invokeMain(clazz, new String[] {});
+		try (WeavingURLClassLoader loader = new WeavingURLClassLoader(classURLs, aspectURLs, getClass().getClassLoader())) {
+			Class<?> clazz = loader.loadClass("packag.Main");
+			invokeMain(clazz, new String[] {});
+		}
 	}
 
 	public void testWeavingURLClassLoaderMissingJars() throws Exception {
@@ -432,11 +424,11 @@ public class WeavingURLClassLoaderTest extends TestCase {
 			URL aspects = FileUtil.getFileURL(new File(TEST_BASE + "/MissingFile"));
 			URL[] classURLs = new URL[] { aspects, classes, aspectjrt };
 			URL[] aspectURLs = new URL[] { aspects };
-			WeavingURLClassLoader loader = new WeavingURLClassLoader(classURLs, aspectURLs, getClass().getClassLoader());
-
-			Class<?> clazz = loader.loadClass("packag.Main");
-			invokeMain(clazz, new String[] {});
-			fail("Should reject bad aspect MissingFile");
+			try (WeavingURLClassLoader loader = new WeavingURLClassLoader(classURLs, aspectURLs, getClass().getClassLoader())) {
+				Class<?> clazz = loader.loadClass("packag.Main");
+				invokeMain(clazz, new String[] {});
+				fail("Should reject bad aspect MissingFile");
+			}
 		} catch (AbortException ae) {
 			assertTrue("Unexpected cause: " + ae.getMessage(), ae.getMessage().contains("bad aspect library"));
 		}

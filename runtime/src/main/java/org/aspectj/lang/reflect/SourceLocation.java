@@ -16,7 +16,7 @@ package org.aspectj.lang.reflect;
 
 /** For defining code, the class defined and location in a source file. */
 public interface SourceLocation {
-    Class getWithinType();
+    Class<?> getWithinType();
 
     String getFileName();
     int getLine();

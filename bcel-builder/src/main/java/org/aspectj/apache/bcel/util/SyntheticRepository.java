@@ -78,12 +78,8 @@ import org.aspectj.apache.bcel.classfile.JavaClass;
  * @author David Dixon-Peugh
  */
 public class SyntheticRepository implements Repository {
-	private static final String DEFAULT_PATH = ClassPath.getClassPath();
 
-	private static HashMap<ClassPath, SyntheticRepository> _instances = new HashMap<>(); // CLASSPATH
-																														// X
-																														// REPOSITORY
-
+	private static HashMap<ClassPath, SyntheticRepository> _instances = new HashMap<>();
 	private ClassPath _path = null;
 	private WeakHashMap<String, JavaClass> _loadedClasses = new WeakHashMap<>(); // CLASSNAME X JAVACLASS
 
@@ -151,7 +147,7 @@ public class SyntheticRepository implements Repository {
 	 * @see Class
 	 * @return JavaClass object for given runtime class
 	 */
-	public JavaClass loadClass(Class clazz) throws ClassNotFoundException {
+	public JavaClass loadClass(Class<?> clazz) throws ClassNotFoundException {
 		String className = clazz.getName();
 		String name = className;
 		int i = name.lastIndexOf('.');

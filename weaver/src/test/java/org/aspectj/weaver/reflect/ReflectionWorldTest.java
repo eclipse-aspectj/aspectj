@@ -8,13 +8,9 @@
  * ******************************************************************/
 package org.aspectj.weaver.reflect;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.util.List;
-import java.util.Map;
 
 import org.aspectj.bridge.IMessageHandler;
 import org.aspectj.weaver.ReferenceType;
@@ -24,6 +20,8 @@ import org.aspectj.weaver.UnresolvedType;
 import org.aspectj.weaver.WeakClassLoaderReference;
 import org.aspectj.weaver.World;
 import org.aspectj.weaver.bcel.BcelWorld;
+import org.aspectj.weaver.tools.ContextBasedMatcher;
+import org.aspectj.weaver.tools.PointcutDesignatorHandler;
 
 import junit.framework.TestCase;
 
@@ -40,64 +38,26 @@ public class ReflectionWorldTest extends TestCase {
 		assertEquals("Ljava/lang/Object;", rt.getSignature());
 	}
 
-	// Removed for now. In Spring the reflection worlds are customized by introducing new
-	// PCD handlers. It means more thought needs to be put into reusing worlds.
-	public void xtestReflectionWorldFactory() throws Exception {
-		ClassLoader parent = getClass().getClassLoader();
-		ClassLoader cl1 = new URLClassLoader(new URL[] {}, parent);
-		ClassLoader cl2 = new URLClassLoader(new URL[] {}, parent);
+	// The cache of worlds is deliberately not used. In Spring the reflection worlds are customized by registering
+	// pointcut designator handlers, so a world must not be shared with someone else who would see them.
+	public void testReflectionWorldIsNotShared() {
+		WeakClassLoaderReference loader = new WeakClassLoaderReference(getClass().getClassLoader());
+		ReflectionWorld a = ReflectionWorld.getReflectionWorldFor(loader);
+		ReflectionWorld b = ReflectionWorld.getReflectionWorldFor(loader);
 
-		WeakClassLoaderReference wcl1 = new WeakClassLoaderReference(cl1);
-		WeakClassLoaderReference wcl2 = new WeakClassLoaderReference(cl2);
-		ReflectionWorld a = ReflectionWorld.getReflectionWorldFor(wcl1);
+		a.registerPointcutHandler(new PointcutDesignatorHandler() {
+			public String getDesignatorName() {
+				return "custom";
+			}
 
-		ResolvedType stringClass1 = a.resolve(String.class);
-		assertNotNull(stringClass1);
+			public ContextBasedMatcher parse(String expression) {
+				return null;
+			}
+		});
 
-		ReflectionWorld b = ReflectionWorld.getReflectionWorldFor(wcl1);
-
-		// They should be the same because the classloader has not gone away
-		assertTrue(a==b);
-
-		cl1 = null;
-		for (int i=0;i<100;i++) {
-			System.gc(); // How robust is it that this should be causing the reference to be collected?
-		}
-		b = ReflectionWorld.getReflectionWorldFor(wcl1);
-
-		assertFalse(a==b);
-
-		cl1 = new URLClassLoader(new URL[] {}, parent);
-		wcl1 = new WeakClassLoaderReference(cl1);
-		a = ReflectionWorld.getReflectionWorldFor(wcl1);
-		b = ReflectionWorld.getReflectionWorldFor(wcl2);
-		assertFalse(a==b);
-
-		Field declaredField = ReflectionWorld.class.getDeclaredField("rworlds");
-		declaredField.setAccessible(true);
-		Map<WeakClassLoaderReference, ReflectionWorld> worlds = (Map<WeakClassLoaderReference, ReflectionWorld>)declaredField.get(null);
-		assertEquals(2, worlds.size());
-
-		cl2 = null;
-		for (int i=0;i<100;i++) {
-			System.gc(); // How robust is it that this should be causing the reference to be collected?
-		}
-		ReflectionWorld.getReflectionWorldFor(wcl1); // need to call this to trigger tidyup
-		assertEquals(1, worlds.size());
-
-		cl1 = null;
-		for (int i=0;i<100;i++) {
-			System.gc(); // How robust is it that this should be causing the reference to be collected?
-		}
-		ReflectionWorld.getReflectionWorldFor(wcl1); // need to call this to trigger tidyup
-		assertEquals(0, worlds.size());
-
-		cl1 = new URLClassLoader(new URL[] {}, parent);
-		wcl1 = new WeakClassLoaderReference(cl1);
-		ReflectionWorld reflectionWorldFor = ReflectionWorld.getReflectionWorldFor(wcl1);
-		assertEquals(1, worlds.size());
-		ReflectionWorld.cleanUpWorlds();
-		assertEquals(0, worlds.size());
+		assertNotSame(a, b);
+		assertEquals(1, a.getRegisteredPointcutHandlers().size());
+		assertTrue(b.getRegisteredPointcutHandlers().isEmpty());
 	}
 
 	public void testArrayTypes() {
@@ -135,7 +95,7 @@ public class ReflectionWorldTest extends TestCase {
 		converter.fromType(ConcreteClass.class);
 	}
 
-	public void xtestTypeConversions_509327() throws Exception {
+	public void testTypeConversions_509327() throws Exception {
 		ReflectionWorld rWorld = new ReflectionWorld(getClass().getClassLoader());
 		JavaLangTypeToResolvedTypeConverter converter = new JavaLangTypeToResolvedTypeConverter(rWorld);
 
@@ -159,7 +119,8 @@ public class ReflectionWorldTest extends TestCase {
 		// public Inner m2() { return null; }
 		method = TestClass2.class.getDeclaredMethod("m2");
 		Type innerType = method.getGenericReturnType();
-		assertEquals("org.aspectj.weaver.reflect.ReflectionWorldTest.org.aspectj.weaver.reflect.ReflectionWorldTest$TestClass2<T>.Inner",innerType.getTypeName());
+		// The JDK renders the type name of an inner type of a generic class differently depending on its version
+		assertTrue(innerType.getTypeName(), innerType.getTypeName().contains("TestClass2<T>") && innerType.getTypeName().endsWith("Inner"));
 		ResolvedType rType_Inner = converter.fromType(innerType);
 		assertEquals("Lorg/aspectj/weaver/reflect/ReflectionWorldTest$TestClass2$Inner;",rType_Inner.getSignature());
 		assertEquals(UnresolvedType.TypeKind.SIMPLE,rType_Inner.getTypekind());
@@ -187,7 +148,7 @@ public class ReflectionWorldTest extends TestCase {
 	}
 
 
-	public void xtestTypeConversions_509327_2() throws Exception {
+	public void testTypeConversions_509327_2() throws Exception {
 		ReflectionWorld world = new ReflectionWorld(getClass().getClassLoader());
 		JavaLangTypeToResolvedTypeConverter converter = new JavaLangTypeToResolvedTypeConverter(world);
 		BcelWorld bWorld = new BcelWorld(getClass().getClassLoader(), IMessageHandler.THROW, null);
@@ -199,7 +160,7 @@ public class ReflectionWorldTest extends TestCase {
 		// public TestClass2<String>.Inner m3() { return new TestClass2<String>.Inner("Foo"); }
 		Method method = TestClass2.class.getDeclaredMethod("m3");
 		Type type_ParameterizedInner = method.getGenericReturnType();
-		assertEquals("org.aspectj.weaver.reflect.ReflectionWorldTest.org.aspectj.weaver.reflect.ReflectionWorldTest$TestClass2<java.lang.String>.Inner",type_ParameterizedInner.getTypeName());
+		assertTrue(type_ParameterizedInner.getTypeName(), type_ParameterizedInner.getTypeName().contains("TestClass2<java.lang.String>") && type_ParameterizedInner.getTypeName().endsWith("Inner"));
 		ResolvedType rType_ParameterizedInner = converter.fromType(type_ParameterizedInner);
 		// NOTE: DECLARED PARAMETERIZATION OF OUTER IS LOST
 		assertEquals("Lorg/aspectj/weaver/reflect/ReflectionWorldTest$TestClass2$Inner;",rType_ParameterizedInner.getSignature());
@@ -213,44 +174,21 @@ public class ReflectionWorldTest extends TestCase {
 
 		assertEquals(UnresolvedType.TypeKind.SIMPLE,bType_Inner.getTypekind());
 		bType_Inner.getOuterClass();
-
-		// Fields seem to lose it too, although the backinggenericmember has the info
-//		ResolvedMember bField_f = findField(bResolved_TestClass2,"f");
-//		ResolvedMember backingGenericMember = bField_f.getBackingGenericMember();
-//		System.out.println(backingGenericMember);
-//		System.out.println(backingGenericMember.getGenericReturnType());
-//		System.out.println(bField_f);
-//		System.out.println(bField_f.getSignature());
-//		System.out.println(bField_f.getGenericReturnType());
 	}
 
-//	public void testbar() throws Exception {
-//		ReflectionWorld world = new ReflectionWorld(getClass().getClassLoader());
-//		JavaLangTypeToResolvedTypeConverter converter = new JavaLangTypeToResolvedTypeConverter(world);
-//
-//		// public TestClass2<String>.Inner m3() { return new TestClass2<String>.Inner("Foo"); }
-//		Method method = TestClass2.class.getDeclaredMethod("m3");
-//		Type type_ParameterizedInner = method.getGenericReturnType();
-//		assertEquals("org.aspectj.weaver.reflect.ReflectionWorldTest.org.aspectj.weaver.reflect.ReflectionWorldTest$TestClass2<java.lang.String>.Inner",type_ParameterizedInner.getTypeName());
-//		ResolvedType rType_ParameterizedInner = converter.fromType(type_ParameterizedInner);
-//		System.out.println(rType_ParameterizedInner);
-//		System.out.println(type_ParameterizedInner.getTypeName());
-//	}
-//
-//	public void testfoo() {
-//		ReflectionWorld world = new ReflectionWorld(getClass().getClassLoader());
-//		JavaLangTypeToResolvedTypeConverter converter = new JavaLangTypeToResolvedTypeConverter(world);
-//		BcelWorld bWorld = new BcelWorld(getClass().getClassLoader(), IMessageHandler.THROW, null);
-//		bWorld.setBehaveInJava5Way(true);
-//
-//
-//		ResolvedType bResolved_TestClass2 = bWorld.resolve(UnresolvedType.forName(TestClass2.class.getName()));
-//		ResolvedMember bField_f = findField(bResolved_TestClass2,"f");
-//		System.out.println(bField_f);
-//		System.out.println(bField_f.getGenericReturnType());
-//		System.out.println(bField_f.getReturnType());
-//		System.out.println(bField_f.getBackingGenericMember().getGenericReturnType());
-//	}
+	public void testFieldOfParameterizedType() {
+		BcelWorld bWorld = new BcelWorld(getClass().getClassLoader(), IMessageHandler.THROW, null);
+		bWorld.setBehaveInJava5Way(true);
+		ResolvedType bResolved_TestClass2 = bWorld.resolve(UnresolvedType.forName(TestClass2.class.getName()));
+
+		// public TestClass2<String> f;
+		ResolvedMember bField_f = findField(bResolved_TestClass2, "f");
+
+		// TestClass2 is generic, so its members are seen in erased form, with the generic form kept as the backing member
+		assertEquals("Lorg/aspectj/weaver/reflect/ReflectionWorldTest$TestClass2;", bField_f.getReturnType().getSignature());
+		assertEquals("Porg/aspectj/weaver/reflect/ReflectionWorldTest$TestClass2<Ljava/lang/String;>;",
+				bField_f.getBackingGenericMember().getGenericReturnType().getSignature());
+	}
 
 	static class TestClass {
 		public String m() { return ""; }

@@ -54,6 +54,7 @@ public class WeaverStateInfo {
 	private Set<String> aspectsAffectingType;
 
 	private byte[] unwovenClassFile; // Original 'untouched' class file
+	@SuppressWarnings("unused")
 	private static boolean reweavableDefault = true; // ajh02: changed from false;
 	private static boolean reweavableCompressedModeDefault = false;
 	private static boolean reweavableDiffModeDefault = true;
@@ -84,6 +85,7 @@ public class WeaverStateInfo {
 		}
 	}
 
+	@SuppressWarnings("unused")
 	private WeaverStateInfo() {
 		// this(new ArrayList(), false,reweavableDefault,reweavableCompressedModeDefault,reweavableDiffModeDefault);
 	}
@@ -344,6 +346,7 @@ public class WeaverStateInfo {
 				}
 				classData = new byte[unwovenClassFileSize];
 				ZipInputStream zis = new ZipInputStream(s);
+				@SuppressWarnings("unused")
 				ZipEntry zen = zis.getNextEntry();
 				int current = 0;
 				int bytesToGo = unwovenClassFileSize;

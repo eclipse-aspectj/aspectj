@@ -18,9 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.security.ProtectionDomain;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 import java.util.zip.CRC32;
 
@@ -45,11 +43,11 @@ public class SimpleCache {
 	private static final String SAME_BYTES_STRING = "IDEM";
 	static final byte[] SAME_BYTES = SAME_BYTES_STRING.getBytes(StandardCharsets.UTF_8);
 
-	private final Map<String, byte[]> cacheMap;
+	private final StoreableCachingMap cacheMap;
 	private boolean enabled = false;
 
 	// cache for generated classes
-	private Map<String, byte[]> generatedCache;
+	private StoreableCachingMap generatedCache;
 	private static final String GENERATED_CACHE_SUBFOLDER = "panenka.cache";
 	private static final String GENERATED_CACHE_SEPARATOR = ";";
 
@@ -58,7 +56,7 @@ public class SimpleCache {
 	protected SimpleCache(String folder, boolean enabled) {
 		this.enabled = enabled;
 
-		cacheMap = Collections.synchronizedMap(StoreableCachingMap.init(folder));
+		cacheMap = StoreableCachingMap.init(folder);
 
 		if (enabled) {
 			String generatedCachePath = folder + File.separator + GENERATED_CACHE_SUBFOLDER;
@@ -66,7 +64,7 @@ public class SimpleCache {
 			if (!f.exists()) {
 				f.mkdir();
 			}
-			generatedCache = Collections.synchronizedMap(StoreableCachingMap.init(generatedCachePath, 0));
+			generatedCache = StoreableCachingMap.init(generatedCachePath, 0);
 		}
 	}
 
@@ -82,7 +80,6 @@ public class SimpleCache {
 	 * {@code Optional<byte[]>} value, if the cache knows about the class. The optional will be empty, if the cache entry
 	 * represents and unwoven class, i.e. its bytes are identical to the original bytes.
 	 */
-	@SuppressWarnings("OptionalAssignedToNull")
 	public Optional<byte[]> getAndInitialize(
 		String classname,
 		byte[] bytes,
@@ -110,7 +107,7 @@ public class SimpleCache {
 
 	private byte[] get(String classname, byte[] bytes) {
 		String key = generateKey(classname, bytes);
-		return cacheMap.get(key);
+		return cacheMap.getBytes(key);
 	}
 
 	public void put(String classname, byte[] origbytes, byte[] wovenbytes) {
@@ -121,10 +118,10 @@ public class SimpleCache {
 		String key = generateKey(classname, origbytes);
 
 		if (wovenbytes == null || Arrays.equals(origbytes, wovenbytes)) {
-			cacheMap.put(key, SAME_BYTES);
+			cacheMap.putBytes(key, SAME_BYTES);
 			return;
 		}
-		cacheMap.put(key, wovenbytes);
+		cacheMap.putBytes(key, wovenbytes);
 	}
 
 	private String generateKey(String classname, byte[] bytes) {
@@ -136,13 +133,16 @@ public class SimpleCache {
 
 	}
 
-	private static class StoreableCachingMap extends HashMap {
+	/**
+	 * Maps the key of a cached class to the path of the file holding its bytes (or to {@link #SAME_BYTES_STRING}), and writes
+	 * itself to the cache directory as the index of the cache. It is a {@code HashMap<String, String>}: the bytes are not
+	 * in the map, which is why {@link #getBytes} and {@link #putBytes} are not called {@code get} and {@code put}.
+	 */
+	private static class StoreableCachingMap extends HashMap<String, String> {
 
-		// TODO: This class extends a raw HashMap, but instances of this class are assigned to fields
-		//       Map<String, byte[]> cacheMap and Map<String, byte[]> generatedCache without casts. However, we cannot
-		//       simply declare 'extends HashMap<String, byte[]>', because 'put' writes String values (paths) when given
-		//       byte[] ones, while 'get' geturns byte[] ones, which is inconsistent. I.e., superficially the class behaves
-		//       like a Map<String, byte[]>, while not really being one. This is ugly and hard to understand.
+		// Pinned to the value that was computed for the class when its get/put had a different signature, so that index
+		// files that were written by earlier versions can still be read. Do not change it.
+		private static final long serialVersionUID = -5700439274427193966L;
 
 		private final String folder;
 		private static final String CACHENAMEIDX = "cache.idx";
@@ -193,57 +193,48 @@ public class SimpleCache {
 
 		}
 
-		@Override
-		public Object get(Object obj) {
+		synchronized byte[] getBytes(String key) {
 			try {
-				if (super.containsKey(obj)) {
-					String path = (String) super.get(obj);
-					if (path.equals(SAME_BYTES_STRING)) {
-						return SAME_BYTES;
-					}
-					if (!isInsideFolder(path)) {
-						// The bytes read here end up in defineClass, so never follow a path out of the cache folder
-						trace.error("Ignoring cache entry outside the cache folder " + folder + ": " + path);
-						return null;
-					}
-					return readFromPath(path);
-				}
-				else {
+				String path = get(key);
+				if (path == null) {
 					return null;
 				}
+				if (path.equals(SAME_BYTES_STRING)) {
+					return SAME_BYTES;
+				}
+				if (!isInsideFolder(path)) {
+					// The bytes read here end up in defineClass, so never follow a path out of the cache folder
+					trace.error("Ignoring cache entry outside the cache folder " + folder + ": " + path);
+					return null;
+				}
+				return readFromPath(path);
 			}
 			catch (IOException e) {
-				trace.error("Error reading key:" + obj.toString(), e);
+				trace.error("Error reading key:" + key, e);
 				Dump.dumpWithException(e);
 			}
 			return null;
 		}
 
-		@Override
-		public Object put(Object key, Object value) {
+		synchronized void putBytes(String key, byte[] valueBytes) {
 			try {
 				String path;
-				byte[] valueBytes = (byte[]) value;
-
 				if (Arrays.equals(valueBytes, SAME_BYTES)) {
 					path = SAME_BYTES_STRING;
 				}
 				else {
-					path = writeToPath((String) key, valueBytes);
+					path = writeToPath(key, valueBytes);
 				}
-				Object result = super.put(key, path);
+				put(key, path);
 				storeMap();
-				return result;
 			}
 			catch (IOException e) {
-				trace.error("Error inserting in cache: key:" + key + "; value:" + value.toString(), e);
+				trace.error("Error inserting in cache: key:" + key + "; value:" + valueBytes, e);
 				Dump.dumpWithException(e);
 			}
-			return null;
 		}
 
-
-		public void storeMap() {
+		synchronized void storeMap() {
 			long now = System.currentTimeMillis();
 			if ((now - lastStored) < storingTimer) {
 				return;
@@ -349,7 +340,7 @@ public class SimpleCache {
 	private String[] getGeneratedClassesNames(String className, byte[] bytes) {
 		String key = generateKey(className, bytes);
 
-		byte[] readBytes = generatedCache.get(key);
+		byte[] readBytes = generatedCache.getBytes(key);
 		if (readBytes == null) {
 			return null;
 		}
@@ -363,14 +354,14 @@ public class SimpleCache {
 		}
 		String key = generateKey(parentClassName, parentBytes);
 
-		byte[] storedBytes = generatedCache.get(key);
+		byte[] storedBytes = generatedCache.getBytes(key);
 		if (storedBytes == null) {
-			generatedCache.put(key, generatedClassName.getBytes());
+			generatedCache.putBytes(key, generatedClassName.getBytes());
 		}
 		else {
 			String storedClasses = new String(storedBytes);
 			storedClasses += GENERATED_CACHE_SEPARATOR + generatedClassName;
-			generatedCache.put(key, storedClasses.getBytes());
+			generatedCache.putBytes(key, storedClasses.getBytes());
 		}
 	}
 

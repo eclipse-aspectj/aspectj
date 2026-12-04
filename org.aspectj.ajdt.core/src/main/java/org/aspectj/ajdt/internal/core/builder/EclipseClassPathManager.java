@@ -82,6 +82,7 @@ public class EclipseClassPathManager extends ClassPathManager {
 	/* (non-Javadoc)
 	 * @see org.aspectj.weaver.bcel.ClassPathManager#getAllClassFiles()
 	 */
+	@SuppressWarnings("rawtypes")
 	public List getAllClassFiles() {
 		throw new UnsupportedOperationException("I don't implement getAllClassFiles()");
 		//return Collections.EMPTY_LIST;

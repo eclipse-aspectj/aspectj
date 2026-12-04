@@ -10,7 +10,6 @@
  *******************************************************************/
 package org.aspectj.org.eclipse.jdt.core.dom;
 
-import java.util.ArrayList;
 import java.util.List;
 
 
@@ -28,21 +27,19 @@ public class DeclarePrecedenceDeclaration extends DeclareDeclaration {
 	public static final ChildListPropertyDescriptor TYPE_PATTERNS_LIST_PROPERTY =
 		new ChildListPropertyDescriptor(DeclarePrecedenceDeclaration.class, "parentTypePatterns", AbstractTypePattern.class, NO_CYCLE_RISK); //$NON-NLS-1$
 
-	private static final List PROPERTY_DESCRIPTORS_2_0;
-	private static final List PROPERTY_DESCRIPTORS_3_0;
+	private static final List<StructuralPropertyDescriptor> PROPERTY_DESCRIPTORS_2_0;
+	private static final List<StructuralPropertyDescriptor> PROPERTY_DESCRIPTORS_3_0;
 
 	static {
-		List propertyList = new ArrayList(2);
-		createPropertyList(DeclarePrecedenceDeclaration.class, propertyList);
-		addProperty(JAVADOC_PROPERTY, propertyList);
-		addProperty(TYPE_PATTERNS_LIST_PROPERTY, propertyList);
-		PROPERTY_DESCRIPTORS_2_0 = reapPropertyList(propertyList);
+		StructuralPropertyList propertyList = new StructuralPropertyList(DeclarePrecedenceDeclaration.class, 2);
+		propertyList.add(JAVADOC_PROPERTY);
+		propertyList.add(TYPE_PATTERNS_LIST_PROPERTY);
+		PROPERTY_DESCRIPTORS_2_0 = propertyList.reap();
 
-		propertyList = new ArrayList(2);
-		createPropertyList(DeclarePrecedenceDeclaration.class, propertyList);
-		addProperty(JAVADOC_PROPERTY, propertyList);
-		addProperty(TYPE_PATTERNS_LIST_PROPERTY, propertyList);
-		PROPERTY_DESCRIPTORS_3_0 = reapPropertyList(propertyList);
+		propertyList = new StructuralPropertyList(DeclarePrecedenceDeclaration.class, 2);
+		propertyList.add(JAVADOC_PROPERTY);
+		propertyList.add(TYPE_PATTERNS_LIST_PROPERTY);
+		PROPERTY_DESCRIPTORS_3_0 = propertyList.reap();
 	}
 
 	protected ASTNode.NodeList typePatterns =new ASTNode.NodeList(TYPE_PATTERNS_LIST_PROPERTY);
@@ -54,6 +51,7 @@ public class DeclarePrecedenceDeclaration extends DeclareDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		DeclarePrecedenceDeclaration result = new DeclarePrecedenceDeclaration(target);
 		result.setSourceRange(this.getStartPosition(), this.getLength());
@@ -93,8 +91,9 @@ public class DeclarePrecedenceDeclaration extends DeclareDeclaration {
 	 * There are no modifiers declared for DeclareErrorDeclaration -
 	 * therefore we don't do anything with this
 	 */
+	@SuppressWarnings("deprecation") // JLS2 API, required by BodyDeclaration
 	SimplePropertyDescriptor internalModifiersProperty() {
-		return internalModifiersPropertyFactory(DeclareErrorDeclaration.class);
+		return internalModifiersPropertyFactory(DeclarePrecedenceDeclaration.class);
 	}
 
 	/* (omit javadoc for this method)
@@ -104,7 +103,7 @@ public class DeclarePrecedenceDeclaration extends DeclareDeclaration {
 	 * therefore we don't do anything with this
 	 */
 	ChildListPropertyDescriptor internalModifiers2Property() {
-		return internalModifiers2PropertyFactory(DeclareErrorDeclaration.class);
+		return internalModifiers2PropertyFactory(DeclarePrecedenceDeclaration.class);
 	}
 
 	/* (omit javadoc for this method)
@@ -124,7 +123,7 @@ public class DeclarePrecedenceDeclaration extends DeclareDeclaration {
 	 * {@link StructuralPropertyDescriptor})
 	 * @since 3.0
 	 */
-	public static List propertyDescriptors(int apiLevel) {
+	public static List<StructuralPropertyDescriptor> propertyDescriptors(int apiLevel) {
 		if (apiLevel == AST.JLS2_INTERNAL) {
 			return PROPERTY_DESCRIPTORS_2_0;
 		} else {
@@ -135,7 +134,7 @@ public class DeclarePrecedenceDeclaration extends DeclareDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
-	final List internalStructuralPropertiesForType(int apiLevel) {
+	final List<StructuralPropertyDescriptor> internalStructuralPropertiesForType(int apiLevel) {
 		return propertyDescriptors(apiLevel);
 	}
 
@@ -158,6 +157,7 @@ public class DeclarePrecedenceDeclaration extends DeclareDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
+	@SuppressWarnings("rawtypes")
 	List internalGetChildListProperty(ChildListPropertyDescriptor property) {
 		if (property == TYPE_PATTERNS_LIST_PROPERTY) {
 			return typePatterns();
@@ -173,6 +173,7 @@ public class DeclarePrecedenceDeclaration extends DeclareDeclaration {
 	 * @return the live list of type patterns
 	 *    (element type: <code>TypePattern</code>)
 	 */
+	@SuppressWarnings("rawtypes")
 	public List typePatterns() {
 		return this.typePatterns;
 	}

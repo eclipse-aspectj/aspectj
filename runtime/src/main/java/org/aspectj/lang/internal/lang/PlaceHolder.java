@@ -13,6 +13,7 @@
 
 package org.aspectj.lang.internal.lang;
 
+@SuppressWarnings("unused")
 class PlaceHolder {
-    private static final long L = 1l;
+	private static final long L = 1l;
 }

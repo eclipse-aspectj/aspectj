@@ -38,6 +38,7 @@ public class MultiProjTestCompilerConfiguration implements ICompilerConfiguratio
 	private Map<String,String> javaOptionsMap;
 	private Set<File> inpath;
 	private String encoding = null;
+	@SuppressWarnings("unused")
 	private String outjar;
 	private String processor;
 	private String processorPath;

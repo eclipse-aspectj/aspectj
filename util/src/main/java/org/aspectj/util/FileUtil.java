@@ -37,6 +37,7 @@ import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -503,7 +504,8 @@ public class FileUtil {
 	}
 
 	/**
-	 * Recursively delete the contents of dir, but not the dir itself
+	 * Recursively delete the contents of dir, but not the dir itself. If dir is a symbolic link to a directory it is followed,
+	 * but a symbolic link found inside is deleted, not followed.
 	 *
 	 * @return the total number of files deleted
 	 */
@@ -536,7 +538,7 @@ public class FileUtil {
 		if ((!dir.exists()) || (!dir.canWrite())) {
 			return 0;
 		}
-		if (!dir.isDirectory()) {
+		if (!dir.isDirectory()) { // dir itself is followed if it is a link: the caller named it
 			dir.delete();
 			return 1;
 		}
@@ -548,7 +550,7 @@ public class FileUtil {
         for (String string : fromFiles) {
             File file = new File(dir, string);
             if ((null == filter) || filter.accept(file)) {
-                if (file.isDirectory()) {
+                if (isRealDirectory(file)) {
                     result += deleteContents(file, filter, deleteEmptyDirs);
                     String[] fileContent = file.list();
                     if (deleteEmptyDirs && fileContent != null
@@ -564,6 +566,44 @@ public class FileUtil {
             }
         }
 		return result;
+	}
+
+	/**
+	 * Deletes a file, or the contents of a directory, that was found inside a directory being cleaned up, as opposed to
+	 * {@link #deleteContents(File)}, which follows a symbolic link given as its argument. If the entry is a symbolic link the
+	 * link itself is deleted and what it points to is left alone, so a link planted in a shared directory cannot be used to
+	 * empty some other directory.
+	 *
+	 * @return the number of entries deleted, as for {@link #deleteContents(File)}
+	 */
+	public static int deleteWithoutFollowingLinks(File entry) {
+		if (isSymbolicLink(entry)) {
+			entry.delete();
+			return 1;
+		}
+		return deleteContents(entry);
+	}
+
+	private static boolean isSymbolicLink(File file) {
+		try {
+			return Files.isSymbolicLink(file.toPath());
+		} catch (RuntimeException e) { // e.g. InvalidPathException
+			return false;
+		}
+	}
+
+	/**
+	 * {@link File#isDirectory()} resolves symbolic links, so a recursive delete that trusts it descends into a link and
+	 * empties the target instead. Only a real directory is walked; a link is deleted as a leaf.
+	 *
+	 * @return true if file is a directory and not a symbolic link
+	 */
+	private static boolean isRealDirectory(File file) {
+		try {
+			return Files.isDirectory(file.toPath(), LinkOption.NOFOLLOW_LINKS);
+		} catch (RuntimeException e) { // e.g. InvalidPathException
+			return false;
+		}
 	}
 
 	/**

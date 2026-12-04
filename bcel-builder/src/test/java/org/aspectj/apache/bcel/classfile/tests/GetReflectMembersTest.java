@@ -21,6 +21,7 @@ import junit.framework.TestCase;
  * @author colyer
  *
  */
+@SuppressWarnings("unused")
 public class GetReflectMembersTest extends TestCase {
 
   private Repository bcelRepository;
@@ -49,13 +50,13 @@ public class GetReflectMembersTest extends TestCase {
 	this.bcelRepository.clear();
   }
 
-  private static class GetMe {
+private static class GetMe {
 
-	  private int x;
+	private int x;
 
-	  public GetMe(int x) { this.x = x;}
+	public GetMe(int x) { this.x = x;}
 
-	  public void foo(String s) {};
+	public void foo(String s) {};
 
-  }
+}
 }

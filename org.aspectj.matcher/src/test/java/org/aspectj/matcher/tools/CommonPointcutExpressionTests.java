@@ -253,22 +253,27 @@ public abstract class CommonPointcutExpressionTests extends TestCase {
 	}
 
 	public void testCall() {
-		StandardPointcutExpression ex = pointcutParser.parsePointcutExpression("call(* *..A.a*(..))");
-		// assertTrue("Should match call to A.a()", ex.matchesMethodCall(a, a).alwaysMatches());
-		// assertTrue("Should match call to A.aaa()", ex.matchesMethodCall(aaa, a).alwaysMatches());
-		// assertTrue("Should match call to B.aa()", ex.matchesMethodCall(bsaa, a).alwaysMatches());
-		// assertTrue("Should not match call to B.b()", ex.matchesMethodCall(b, a).neverMatches());
-		// ex = p.parsePointcutExpression("call(* *..A.a*(int))");
-		// assertTrue("Should match call to A.aa()", ex.matchesMethodCall(aa, a).alwaysMatches());
-		// assertTrue("Should not match call to A.a()", ex.matchesMethodCall(a, a).neverMatches());
-		// ex = p.parsePointcutExpression("call(void aaa(..)) && this(org.aspectj.weaver.tools.PointcutExpressionTest.Client)");
-		// assertTrue("Should match call to A.aaa() from Client", ex.matchesMethodCall(aaa, foo).alwaysMatches());
-		// ex = p.parsePointcutExpression("call(void aaa(..)) && this(org.aspectj.weaver.tools.PointcutExpressionTest.B)");
-		// assertTrue("Should match call to A.aaa() from B", ex.matchesMethodCall(aaa, b).alwaysMatches());
-		// assertTrue("May match call to A.aaa() from A", ex.matchesMethodCall(aaa, a).maybeMatches());
-		// assertFalse("May match call to A.aaa() from A", ex.matchesMethodCall(aaa, a).alwaysMatches());
-		// ex = p.parsePointcutExpression("execution(* *.*(..))");
-		// assertTrue("Should not match call to A.aa", ex.matchesMethodCall(aa, a).neverMatches());
+		ResolvedType jlString = world.resolve("java.lang.String");
+		ResolvedType juList = world.resolve("java.util.List");
+		ResolvedMember valueOfInt = getMethod(jlString, "valueOf", "(I)Ljava/lang/String;");
+		ResolvedMember valueOfBoolean = getMethod(jlString, "valueOf", "(Z)Ljava/lang/String;");
+		ResolvedMember length = getMethod(jlString, "length", "()I");
+		ResolvedMember listAdd = getMethod(juList, "add", "(Ljava/lang/Object;)Z");
+
+		// wildcard in the method name
+		StandardPointcutExpression ex = pointcutParser.parsePointcutExpression("call(* *..String.v*(..))");
+		assertTrue("Should match call to String.valueOf(int)", ex.matchesMethodCall(valueOfInt, listAdd).alwaysMatches());
+		assertTrue("Should match call to String.valueOf(boolean)", ex.matchesMethodCall(valueOfBoolean, listAdd).alwaysMatches());
+		assertTrue("Should not match call to String.length()", ex.matchesMethodCall(length, listAdd).neverMatches());
+
+		// restricted by parameter type
+		ex = pointcutParser.parsePointcutExpression("call(* *..String.v*(int))");
+		assertTrue("Should match call to String.valueOf(int)", ex.matchesMethodCall(valueOfInt, listAdd).alwaysMatches());
+		assertTrue("Should not match call to String.valueOf(boolean)", ex.matchesMethodCall(valueOfBoolean, listAdd).neverMatches());
+
+		// an execution pointcut never matches a call join point
+		ex = pointcutParser.parsePointcutExpression("execution(* *.*(..))");
+		assertTrue("Should not match a call", ex.matchesMethodCall(valueOfInt, listAdd).neverMatches());
 	}
 
 	public void testCallAndThisMatchesMethodCall() {
@@ -278,6 +283,7 @@ public abstract class CommonPointcutExpressionTests extends TestCase {
 
 		ResolvedMember stringSplitMethod = getMethod(jlString, "split", "(Ljava/lang/String;I)[Ljava/lang/String;");
 		ResolvedMember stringValueOfIntMethod = getMethod(jlString, "valueOf", "(I)Ljava/lang/String;");
+		assertNotNull(stringValueOfIntMethod);
 		ResolvedMember listAddMethod = getMethod(juList, "add", "(Ljava/lang/Object;)Z");
 
 		// Calling from list.add() to string split, the callee *might* be an ArrayList, so possible match

@@ -18,7 +18,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.URL;
 import java.util.ArrayList;
-//import java.util.StringTokenizer;
 
 public class Reflection {
     public static final Class<?>[] MAIN_PARM_TYPES = new Class[] {String[].class};
@@ -141,13 +140,16 @@ public class Reflection {
             if (!LangUtil.isEmpty(urls)) {
                 URL[] temp = new URL[libUrls.length + urls.length];
                 System.arraycopy(urls, 0, temp, 0, urls.length);
-                System.arraycopy(urls, 0, temp, libUrls.length, urls.length);
+                System.arraycopy(libUrls, 0, temp, urls.length, libUrls.length);
                 urls = temp;
             } else {
                 urls = libUrls;
             }
         }
-        UtilClassLoader loader = new UtilClassLoader(urls, dirs);
+        // Deliberately not closed: main may start threads or register hooks that load more classes through this loader
+        // after we return, and closing a URLClassLoader stops it loading anything further
+        @SuppressWarnings("resource")
+		UtilClassLoader loader = new UtilClassLoader(urls, dirs);
         Class<?> targetClass = null;
         try {
             targetClass = loader.loadClass(className);

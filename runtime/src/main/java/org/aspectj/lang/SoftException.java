@@ -28,6 +28,7 @@ import java.io.PrintWriter;
  * <code>getWrappedThrowable()</code> or
  * <code>getCause()</code>.
  */
+@SuppressWarnings("serial")
 public class SoftException extends RuntimeException {
 
     private static final boolean HAVE_JAVA_14;

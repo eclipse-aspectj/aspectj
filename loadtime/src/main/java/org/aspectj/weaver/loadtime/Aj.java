@@ -153,7 +153,7 @@ public class Aj implements ClassPreProcessor {
 	 * calculated on creation of the AdaptorKey based on the loader instance that it is wrapping. This means even when the referent
 	 * is gone we can still use the AdaptorKey and it will 'point' to the same place as it always did.
 	 */
-	private static class AdaptorKey extends WeakReference {
+	private static class AdaptorKey extends WeakReference<ClassLoader> {
 
 		private final int loaderHashCode, sysHashCode, hashValue;
 		private final String loaderClass;
@@ -164,12 +164,6 @@ public class Aj implements ClassPreProcessor {
 			sysHashCode = System.identityHashCode(loader);
 			loaderClass = loader.getClass().getName();
 			hashValue = loaderHashCode + sysHashCode + loaderClass.hashCode();
-		}
-
-		public ClassLoader getClassLoader() {
-			ClassLoader instance = (ClassLoader) get();
-			// Assert instance!=null - shouldn't be asked for after a GC of the referent has occurred !
-			return instance;
 		}
 
 		@Override
@@ -295,7 +289,7 @@ public class Aj implements ClassPreProcessor {
 			ExplicitlyInitializedClassLoaderWeavingAdaptor adaptor = null;
 			AdaptorKey adaptorKey = new AdaptorKey(loader);
 
-			String loaderClassName = loader.getClass().getName();
+//			String loaderClassName = loader.getClass().getName();
 
 			synchronized (weavingAdaptors) {
 				checkQ();

@@ -693,7 +693,9 @@ public class ValidateAtAspectJAnnotationsVisitor extends ASTVisitor {
 		Annotation adviceNameAnnotation = null;
 
 		Annotation duplicateAdviceAnnotation = null;
+		@SuppressWarnings("unused")
 		Annotation duplicatePointcutAnnotation = null;
+		@SuppressWarnings("unused")
 		Annotation duplicateAspectAnnotation = null;
 
 		public AspectJAnnotations(Annotation[] annotations) {

@@ -742,6 +742,7 @@ public class EclipseSourceType extends AbstractReferenceTypeDelegate {
 		return annotationAJ;
 	}
 
+	@SuppressWarnings("serial")
 	static class MissingImplementationException extends RuntimeException {
 		MissingImplementationException(String reason) {
 			super(reason);
@@ -759,7 +760,6 @@ public class EclipseSourceType extends AbstractReferenceTypeDelegate {
 			NormalAnnotation normalAnnotation = (NormalAnnotation) annotation;
 			MemberValuePair[] memberValuePairs = normalAnnotation.memberValuePairs;
 			if (memberValuePairs != null) {
-				int memberValuePairsLength = memberValuePairs.length;
 				for (MemberValuePair memberValuePair : memberValuePairs) {
 					MethodBinding methodBinding = memberValuePair.binding;
 					if (methodBinding == null) {
@@ -1174,6 +1174,7 @@ public class EclipseSourceType extends AbstractReferenceTypeDelegate {
 		return Collections.emptyList();
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	@Override
 	public Collection getTypeMungers() {
 		return typeMungers;

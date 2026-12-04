@@ -18,6 +18,7 @@ package org.aspectj.lang;
  * Thrown by the <code>aspectOf</code> special method on aspect types
  *  when there is no aspect of that type currently bound.
  */
+@SuppressWarnings("serial")
 public class NoAspectBoundException extends RuntimeException {
 	Throwable cause;
 	public NoAspectBoundException(String aspectName, Throwable inner) {

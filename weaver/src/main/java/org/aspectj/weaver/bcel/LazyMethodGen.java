@@ -18,7 +18,6 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
@@ -44,7 +43,6 @@ import org.aspectj.apache.bcel.generic.LineNumberTag;
 import org.aspectj.apache.bcel.generic.LocalVariableTag;
 import org.aspectj.apache.bcel.generic.MethodGen;
 import org.aspectj.apache.bcel.generic.ObjectType;
-import org.aspectj.apache.bcel.generic.Tag;
 import org.aspectj.apache.bcel.generic.TargetLostException;
 import org.aspectj.apache.bcel.generic.Type;
 import org.aspectj.bridge.IMessage;
@@ -52,7 +50,6 @@ import org.aspectj.bridge.ISourceLocation;
 import org.aspectj.weaver.AjAttribute;
 import org.aspectj.weaver.AjAttribute.WeaverVersionInfo;
 import org.aspectj.weaver.AnnotationAJ;
-import org.aspectj.weaver.BCException;
 import org.aspectj.weaver.ISourceContext;
 import org.aspectj.weaver.MemberImpl;
 import org.aspectj.weaver.NameMangler;
@@ -155,7 +152,6 @@ public final class LazyMethodGen implements Traceable {
 		}
 		this.attributes = new ArrayList<>();
 		this.enclosingClass = enclosingClass;
-		assertGoodBody();
 		this.originalMethodHasLocalVariableTable = true; // it is a new method, we want an lvar table
 
 		// @AJ advice are not inlined by default since requires further analysis and weaving ordering control
@@ -395,7 +391,6 @@ public final class LazyMethodGen implements Traceable {
 			ensureAllLineNumberSetup();
 			highestLineNumber = gen.getHighestlinenumber();
 		}
-		assertGoodBody();
 	}
 
 	// XXX we're relying on the javac promise I've just made up that we won't
@@ -634,12 +629,6 @@ public final class LazyMethodGen implements Traceable {
 		BodyPrinter(PrintStream out) {
 			this.pool = enclosingClass.getConstantPool();
 			this.body = getBodyForPrint();
-			this.out = out;
-		}
-
-		BodyPrinter(PrintStream out, InstructionList il) {
-			this.pool = enclosingClass.getConstantPool();
-			this.body = il;
 			this.out = out;
 		}
 
@@ -1577,202 +1566,6 @@ public final class LazyMethodGen implements Traceable {
 	public boolean isPublic() {
 		return Modifier.isPublic(getAccessFlags());
 	}
-
-	// ----
-
-	/**
-	 * A good body is a body with the following properties:
-	 *
-	 * <ul>
-	 * <li>For each branch instruction S in body, target T of S is in body.
-	 * <li>For each branch instruction S in body, target T of S has S as a targeter.
-	 * <li>For each instruction T in body, for each branch instruction S that is a targeter of T, S is in body.
-	 * <li>For each non-range-handle instruction T in body, for each instruction S that is a targeter of T, S is either a branch
-	 * instruction, an exception range or a tag
-	 * <li>For each range-handle instruction T in body, there is exactly one targeter S that is a range.
-	 * <li>For each range-handle instruction T in body, the range R targeting T is in body.
-	 * <li>For each instruction T in body, for each exception range R targeting T, R is in body.
-	 * <li>For each exception range R in body, let T := R.handler. T is in body, and R is one of T's targeters
-	 * <li>All ranges are properly nested: For all ranges Q and R, if Q.start preceeds R.start, then R.end preceeds Q.end.
-	 * </ul>
-	 *
-	 * Where the shorthand "R is in body" means "R.start is in body, R.end is in body, and any InstructionHandle stored in a field
-	 * of R (such as an exception handle) is in body".
-	 */
-
-	public void assertGoodBody() {
-		if (true) {
-			return; // only enable for debugging
-		}
-		assertGoodBody(getBody(), toString());
-	}
-
-	public static void assertGoodBody(InstructionList il, String from) {
-		if (true) {
-			return; // only to be enabled for debugging
-		}
-//		if (il == null) {
-//			return;
-//		}
-//		Set body = new HashSet();
-//		Stack<Range> ranges = new Stack<Range>();
-//		for (InstructionHandle ih = il.getStart(); ih != null; ih = ih.getNext()) {
-//			body.add(ih);
-//			if (ih.getInstruction() instanceof InstructionBranch) {
-//				body.add(ih.getInstruction());
-//			}
-//		}
-//
-//		for (InstructionHandle ih = il.getStart(); ih != null; ih = ih.getNext()) {
-//			assertGoodHandle(ih, body, ranges, from);
-//			Iterator<InstructionTargeter> tIter = ih.getTargeters().iterator();
-//			while (tIter.hasNext()) {
-//				assertGoodTargeter(tIter.next(), ih, body, from);
-//			}
-//		}
-	}
-
-//	private static void assertGoodHandle(InstructionHandle ih, Set body, Stack<Range> ranges, String from) {
-//		Instruction inst = ih.getInstruction();
-//		if ((inst instanceof InstructionBranch) ^ (ih instanceof BranchHandle)) {
-//			throw new BCException("bad instruction/handle pair in " + from);
-//		}
-//		if (Range.isRangeHandle(ih)) {
-//			assertGoodRangeHandle(ih, body, ranges, from);
-//		} else if (inst instanceof InstructionBranch) {
-//			assertGoodBranchInstruction((BranchHandle) ih, (InstructionBranch) inst, body, ranges, from);
-//		}
-//	}
-
-//	private static void assertGoodBranchInstruction(BranchHandle ih, InstructionBranch inst, Set body, Stack<Range> ranges,
-//			String from) {
-//		if (ih.getTarget() != inst.getTarget()) {
-//			throw new BCException("bad branch instruction/handle pair in " + from);
-//		}
-//		InstructionHandle target = ih.getTarget();
-//		assertInBody(target, body, from);
-//		assertTargetedBy(target, inst, from);
-//		if (inst instanceof InstructionSelect) {
-//			InstructionSelect sel = (InstructionSelect) inst;
-//			InstructionHandle[] itargets = sel.getTargets();
-//			for (int k = itargets.length - 1; k >= 0; k--) {
-//				assertInBody(itargets[k], body, from);
-//				assertTargetedBy(itargets[k], inst, from);
-//			}
-//		}
-//	}
-
-	/** ih is an InstructionHandle or a BranchInstruction */
-//	private static void assertInBody(Object ih, Set body, String from) {
-//		if (!body.contains(ih)) {
-//			throw new BCException("thing not in body in " + from);
-//		}
-//	}
-
-//	private static void assertGoodRangeHandle(InstructionHandle ih, Set body, Stack ranges, String from) {
-//		Range r = getRangeAndAssertExactlyOne(ih, from);
-//		assertGoodRange(r, body, from);
-//		if (r.getStart() == ih) {
-//			ranges.push(r);
-//		} else if (r.getEnd() == ih) {
-//			if (ranges.peek() != r) {
-//				throw new BCException("bad range inclusion in " + from);
-//			}
-//			ranges.pop();
-//		}
-//	}
-
-//	private static void assertGoodRange(Range r, Set body, String from) {
-//		assertInBody(r.getStart(), body, from);
-//		assertRangeHandle(r.getStart(), from);
-//		assertTargetedBy(r.getStart(), r, from);
-//
-//		assertInBody(r.getEnd(), body, from);
-//		assertRangeHandle(r.getEnd(), from);
-//		assertTargetedBy(r.getEnd(), r, from);
-//
-//		if (r instanceof ExceptionRange) {
-//			ExceptionRange er = (ExceptionRange) r;
-//			assertInBody(er.getHandler(), body, from);
-//			assertTargetedBy(er.getHandler(), r, from);
-//		}
-//	}
-
-//	private static void assertRangeHandle(InstructionHandle ih, String from) {
-//		if (!Range.isRangeHandle(ih)) {
-//			throw new BCException("bad range handle " + ih + " in " + from);
-//		}
-//	}
-
-	private static void assertTargetedBy(InstructionHandle target, InstructionTargeter targeter, String from) {
-		for (InstructionTargeter instructionTargeter : target.getTargeters()) {
-			if (instructionTargeter == targeter) {
-				return;
-			}
-		}
-		throw new RuntimeException("bad targeting relationship in " + from);
-	}
-
-	private static void assertTargets(InstructionTargeter targeter, InstructionHandle target, String from) {
-		if (targeter instanceof Range) {
-			Range r = (Range) targeter;
-			if (r.getStart() == target || r.getEnd() == target) {
-				return;
-			}
-			if (r instanceof ExceptionRange) {
-				if (((ExceptionRange) r).getHandler() == target) {
-					return;
-				}
-			}
-		} else if (targeter instanceof InstructionBranch) {
-			InstructionBranch bi = (InstructionBranch) targeter;
-			if (bi.getTarget() == target) {
-				return;
-			}
-			if (targeter instanceof InstructionSelect) {
-				InstructionSelect sel = (InstructionSelect) targeter;
-				InstructionHandle[] itargets = sel.getTargets();
-				for (int k = itargets.length - 1; k >= 0; k--) {
-					if (itargets[k] == target) {
-						return;
-					}
-				}
-			}
-		} else if (targeter instanceof Tag) {
-			return;
-		}
-		throw new BCException(targeter + " doesn't target " + target + " in " + from);
-	}
-
-	private static Range getRangeAndAssertExactlyOne(InstructionHandle ih, String from) {
-		Range ret = null;
-		Iterator<InstructionTargeter> tIter = ih.getTargeters().iterator();
-		if (!tIter.hasNext()) {
-			throw new BCException("range handle with no range in " + from);
-		}
-		while (tIter.hasNext()) {
-			InstructionTargeter ts = tIter.next();
-			if (ts instanceof Range) {
-				if (ret != null) {
-					throw new BCException("range handle with multiple ranges in " + from);
-				}
-				ret = (Range) ts;
-			}
-		}
-		if (ret == null) {
-			throw new BCException("range handle with no range in " + from);
-		}
-		return ret;
-	}
-
-//	private static void assertGoodTargeter(InstructionTargeter t, InstructionHandle ih, Set body, String from) {
-//		assertTargets(t, ih, from);
-//		if (t instanceof Range) {
-//			assertGoodRange((Range) t, body, from);
-//		} else if (t instanceof InstructionBranch) {
-//			assertInBody(t, body, from);
-//		}
-//	}
 
 	// ----
 

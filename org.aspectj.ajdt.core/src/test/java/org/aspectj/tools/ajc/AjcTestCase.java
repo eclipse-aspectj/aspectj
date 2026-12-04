@@ -307,8 +307,8 @@ public abstract class AjcTestCase extends TestCase {
 		 * Convenience constant that matches a CompilationResult with any number of information messages, but no others.
 		 */
 		public static final MessageSpec EMPTY_MESSAGE_SET = new MessageSpec(
-			null, Collections.EMPTY_LIST, Collections.EMPTY_LIST, Collections.EMPTY_LIST,
-			Collections.EMPTY_LIST, Collections.EMPTY_LIST
+			null, Collections.emptyList(), Collections.emptyList(), Collections.emptyList(),
+			Collections.emptyList(), Collections.emptyList()
 		);
 
 		boolean ignoreInfos = true;
@@ -538,8 +538,8 @@ public abstract class AjcTestCase extends TestCase {
 	/**
 	 * Helper method to build a new message list for passing to a MessageSpec.
 	 */
-	protected List newMessageList(Message[] messages) {
-		List ret = new ArrayList();
+	protected List<Message> newMessageList(Message[] messages) {
+		List<Message> ret = new ArrayList<>();
 		Collections.addAll(ret, messages);
 		return ret;
 	}
@@ -922,10 +922,10 @@ public abstract class AjcTestCase extends TestCase {
 		URLClassLoader loader = null;
 
 		try {
-			Class loaderClazz = Class.forName("org.aspectj.weaver.loadtime.WeavingURLClassLoader", false, parent);
-			Class[] parameterTypes = new Class[] { urls.getClass(), ClassLoader.class };
+			Class<?> loaderClazz = Class.forName("org.aspectj.weaver.loadtime.WeavingURLClassLoader", false, parent);
+			Class<?>[] parameterTypes = new Class[] { urls.getClass(), ClassLoader.class };
 			Object[] parameters = new Object[] { urls, parent };
-			Constructor constructor = loaderClazz.getConstructor(parameterTypes);
+			Constructor<?> constructor = loaderClazz.getConstructor(parameterTypes);
 			loader = (URLClassLoader) constructor.newInstance(parameters);
 		} catch (InvocationTargetException ex) {
 			ex.printStackTrace();
@@ -1002,7 +1002,8 @@ public abstract class AjcTestCase extends TestCase {
 				args = newargs;
 			}
 		}
-		boolean needsJRTFS = LangUtil.isVMGreaterOrEqual(9);
+		// With --release, JDK classes must come from ct.sym only, not from the running JDK
+		boolean needsJRTFS = LangUtil.isVMGreaterOrEqual(9) && !Arrays.asList(args).contains("--release");
 		if (needsJRTFS) {
 			if (!args[cpIndex].contains(LangUtil.JRT_FS)) {
 				String jrtfsPath = LangUtil.getJrtFsFilePath();
@@ -1063,11 +1064,12 @@ public abstract class AjcTestCase extends TestCase {
 		}
 	}
 
-	private void addExtra(StringBuilder buff, String type, List messages) {
+	private void addExtra(StringBuilder buff, String type, List<?> messages) {
 		if (!messages.isEmpty()) {
 			buff.append("Unexpected ").append(type).append(" messages:\n");
-			for (Object message : messages)
+			for (Object message : messages) {
 				buff.append("\t").append(message.toString()).append("\n");
+			}
 		}
 	}
 

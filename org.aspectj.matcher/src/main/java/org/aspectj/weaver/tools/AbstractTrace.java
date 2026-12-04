@@ -28,7 +28,7 @@ public abstract class AbstractTrace implements Trace {
 
 	private static SimpleDateFormat timeFormat;
 
-	protected AbstractTrace (Class clazz) {
+	protected AbstractTrace (Class<?> clazz) {
 		this.tracedClass = clazz;
 	}
 
@@ -141,8 +141,8 @@ public abstract class AbstractTrace implements Trace {
 	 * @param obj parameter to be formatted
 	 * @return the formatted parameter
 	 */
+	@SuppressWarnings("rawtypes")
 	protected Object formatObj(Object obj) {
-
 		/* These classes have a safe implementation of toString() */
 		if (obj == null
 				|| obj instanceof String

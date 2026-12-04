@@ -543,7 +543,8 @@ public class Ajdoc extends MatchingTask {
         return vmcmd.createArgument();
     }
 
-    public void setMaxmemory(String max) {
+    @SuppressWarnings("deprecation")
+	public void setMaxmemory(String max) {
         createJvmarg().setValue((Project.getJavaVersion().
                                  startsWith("1.1") ?
                                  "-mx" : "-Xmx") +max);
@@ -663,7 +664,6 @@ public class Ajdoc extends MatchingTask {
 			}
         }
         // support for include parameter as a MatchingTask
-        int numfiles = 0;
         if (sourcepath != null) {
             String[] dirs = sourcepath.list();
 			for (String value : dirs) {
@@ -675,7 +675,6 @@ public class Ajdoc extends MatchingTask {
 					if (file.getName().endsWith(".java")
 							|| file.getName().endsWith(".aj")) {
 						cmd.createArgument().setFile(file);
-						numfiles++;
 					}
 				}
 			}

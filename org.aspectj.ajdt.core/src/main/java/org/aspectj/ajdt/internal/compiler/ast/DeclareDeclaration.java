@@ -104,6 +104,7 @@ public class DeclareDeclaration extends AjMethodDeclaration {
 	 * has no corresponding method. **AMC** changed the above policy in the case of declare annotation, which uses a corresponding
 	 * method as the anchor for the declared annotation
 	 */
+	@SuppressWarnings("unchecked")
 	public void generateCode(ClassScope classScope, ClassFile classFile) {
 		if (shouldBeSynthetic()) {
 			this.binding.modifiers |= Flags.AccSynthetic;

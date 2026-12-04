@@ -107,6 +107,7 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return new ExposedState(parameters.length);
 	}
 
+	@SuppressWarnings("unused")
 	public ShadowMatch matchesMethodExecution(Method aMethod) {
 		ShadowMatch match = matchesExecution(aMethod);
 		if (MATCH_INFO && match.maybeMatches()) {
@@ -116,7 +117,8 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return match;
 	}
 
-	public ShadowMatch matchesConstructorExecution(Constructor aConstructor) {
+	@SuppressWarnings("unused")
+	public ShadowMatch matchesConstructorExecution(Constructor<?> aConstructor) {
 		ShadowMatch match = matchesExecution(aConstructor);
 		if (MATCH_INFO && match.maybeMatches()) {
 			System.out.println("MATCHINFO: constructor execution match on '" + aConstructor + "' for '" + this.expression + "': "
@@ -134,7 +136,8 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return sm;
 	}
 
-	public ShadowMatch matchesStaticInitialization(Class aClass) {
+	@SuppressWarnings("unused")
+	public ShadowMatch matchesStaticInitialization(Class<?> aClass) {
 		Shadow s = ReflectionShadow.makeStaticInitializationShadow(world, aClass, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);
 		sm.setSubject(null);
@@ -147,6 +150,7 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return sm;
 	}
 
+	@SuppressWarnings("unused")
 	public ShadowMatch matchesAdviceExecution(Method aMethod) {
 		Shadow s = ReflectionShadow.makeAdviceExecutionShadow(world, aMethod, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);
@@ -160,6 +164,7 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return sm;
 	}
 
+	@SuppressWarnings("unused")
 	public ShadowMatch matchesInitialization(Constructor<?> aConstructor) {
 		Shadow s = ReflectionShadow.makeInitializationShadow(world, aConstructor, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);
@@ -173,6 +178,7 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return sm;
 	}
 
+	@SuppressWarnings("unused")
 	public ShadowMatch matchesPreInitialization(Constructor<?> aConstructor) {
 		Shadow s = ReflectionShadow.makePreInitializationShadow(world, aConstructor, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);
@@ -186,6 +192,7 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return sm;
 	}
 
+	@SuppressWarnings("unused")
 	public ShadowMatch matchesMethodCall(Method aMethod, Member withinCode) {
 		Shadow s = ReflectionShadow.makeCallShadow(world, aMethod, withinCode, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);
@@ -199,7 +206,8 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return sm;
 	}
 
-	public ShadowMatch matchesMethodCall(Method aMethod, Class callerType) {
+	@SuppressWarnings("unused")
+	public ShadowMatch matchesMethodCall(Method aMethod, Class<?> callerType) {
 		Shadow s = ReflectionShadow.makeCallShadow(world, aMethod, callerType, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);
 		sm.setSubject(aMethod);
@@ -212,6 +220,7 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return sm;
 	}
 
+	@SuppressWarnings("unused")
 	public ShadowMatch matchesConstructorCall(Constructor<?> aConstructor, Class<?> callerType) {
 		Shadow s = ReflectionShadow.makeCallShadow(world, aConstructor, callerType, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);
@@ -225,6 +234,7 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return sm;
 	}
 
+	@SuppressWarnings("unused")
 	public ShadowMatch matchesConstructorCall(Constructor<?> aConstructor, Member withinCode) {
 		Shadow s = ReflectionShadow.makeCallShadow(world, aConstructor, withinCode, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);
@@ -238,6 +248,7 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return sm;
 	}
 
+	@SuppressWarnings("unused")
 	public ShadowMatch matchesHandler(Class<?> exceptionType, Class<?> handlingType) {
 		Shadow s = ReflectionShadow.makeHandlerShadow(world, exceptionType, handlingType, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);
@@ -251,6 +262,7 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return sm;
 	}
 
+	@SuppressWarnings("unused")
 	public ShadowMatch matchesHandler(Class<?> exceptionType, Member withinCode) {
 		Shadow s = ReflectionShadow.makeHandlerShadow(world, exceptionType, withinCode, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);
@@ -264,6 +276,7 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return sm;
 	}
 
+	@SuppressWarnings("unused")
 	public ShadowMatch matchesFieldGet(Field aField, Class<?> withinType) {
 		Shadow s = ReflectionShadow.makeFieldGetShadow(world, aField, withinType, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);
@@ -277,6 +290,7 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return sm;
 	}
 
+	@SuppressWarnings("unused")
 	public ShadowMatch matchesFieldGet(Field aField, Member withinCode) {
 		Shadow s = ReflectionShadow.makeFieldGetShadow(world, aField, withinCode, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);
@@ -291,6 +305,7 @@ public class PointcutExpressionImpl implements PointcutExpression {
 	}
 
 	@Override
+	@SuppressWarnings("unused")
 	public ShadowMatch matchesFieldSet(Field aField, Class<?> withinType) {
 		Shadow s = ReflectionShadow.makeFieldSetShadow(world, aField, withinType, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);
@@ -304,6 +319,7 @@ public class PointcutExpressionImpl implements PointcutExpression {
 		return sm;
 	}
 
+	@SuppressWarnings("unused")
 	public ShadowMatch matchesFieldSet(Field aField, Member withinCode) {
 		Shadow s = ReflectionShadow.makeFieldSetShadow(world, aField, withinCode, this.matchContext);
 		ShadowMatchImpl sm = getShadowMatch(s);

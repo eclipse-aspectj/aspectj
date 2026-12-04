@@ -74,7 +74,6 @@ import org.aspectj.org.eclipse.jdt.internal.compiler.ClassFile;
 import org.aspectj.org.eclipse.jdt.internal.compiler.CompilationResult;
 import org.aspectj.org.eclipse.jdt.internal.compiler.DefaultErrorHandlingPolicies;
 import org.aspectj.org.eclipse.jdt.internal.compiler.ICompilerRequestor;
-import org.aspectj.org.eclipse.jdt.internal.compiler.IErrorHandlingPolicy;
 import org.aspectj.org.eclipse.jdt.internal.compiler.IProblemFactory;
 import org.aspectj.org.eclipse.jdt.internal.compiler.batch.ClasspathLocation;
 import org.aspectj.org.eclipse.jdt.internal.compiler.batch.CompilationUnit;
@@ -791,7 +790,7 @@ public class AjBuildManager implements IOutputClassFileNameProvider, IBinarySour
 		// return;
 
 		CompilationResultDestinationManager crdm = config.getCompilationResultDestinationManager();
-		AsmManager structureModel = AsmManager.createNewStructureModel(crdm == null ? Collections.EMPTY_MAP : crdm.getInpathMap());
+		AsmManager structureModel = AsmManager.createNewStructureModel(crdm == null ? Collections.emptyMap() : crdm.getInpathMap());
 		// AsmManager.getDefault().getRelationshipMap().clear();
 		IHierarchy model = structureModel.getHierarchy();
 		String rootLabel = "<root>";
@@ -1157,6 +1156,7 @@ public class AjBuildManager implements IOutputClassFileNameProvider, IBinarySour
 
 	public ICompilerRequestor getBatchRequestor() {
 		return new ICompilerRequestor() {
+			@SuppressWarnings("unchecked")
 			@Override
 			public void acceptResult(CompilationResult unitResult) {
 				// end of compile, must now write the results to the output destination
@@ -1368,17 +1368,19 @@ public class AjBuildManager implements IOutputClassFileNameProvider, IBinarySour
 
                 try {
                     String version = null;
-                    Manifest manifest = new JarFile(p).getManifest();
-                    if (manifest == null) {
-                        ret = "no manifest found in " + p.getAbsolutePath() + ", expected " + Version.getText();
-                        continue;
-                    }
-                    Attributes attr = manifest.getAttributes("org/aspectj/lang/");
-                    if (null != attr) {
-                        version = attr.getValue(Attributes.Name.IMPLEMENTATION_VERSION);
-                        if (null != version) {
-                            version = version.trim();
-                        }
+                    try (JarFile jarFile = new JarFile(p)) {
+	                    Manifest manifest = jarFile.getManifest();
+	                    if (manifest == null) {
+	                        ret = "no manifest found in " + p.getAbsolutePath() + ", expected " + Version.getText();
+	                        continue;
+	                    }
+	                    Attributes attr = manifest.getAttributes("org/aspectj/lang/");
+	                    if (null != attr) {
+	                        version = attr.getValue(Attributes.Name.IMPLEMENTATION_VERSION);
+	                        if (null != version) {
+	                            version = version.trim();
+	                        }
+	                    }
                     }
                     // assume that users of development aspectjrt.jar know what they're doing
                     if (version != null && (Version.DEVELOPMENT.equals(version) || version.endsWith("-SNAPSHOT"))) {

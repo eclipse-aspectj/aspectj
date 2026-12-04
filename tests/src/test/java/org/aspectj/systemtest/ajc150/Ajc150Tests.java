@@ -141,12 +141,6 @@ public class Ajc150Tests extends org.aspectj.testing.XMLBasedAjcTestCase {
 		runTest("privilege problem with switch");
 	}
 
-	// Test no longer relevant. With the LDC instruction now supporting class constants we don't generate the code that
-	// tries a class.forname and catches the exception that the advice here tries to advise.
-	public void xtestRangeProblem_pr109614() {
-		runTest("Range problem");
-	}
-
 	public void testGenericAspects_pr115237() {
 		runTest("aspectOf and generic aspects");
 	}

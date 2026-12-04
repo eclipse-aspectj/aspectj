@@ -10,7 +10,6 @@
  *******************************************************************/
 package org.aspectj.org.eclipse.jdt.core.dom;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -31,15 +30,14 @@ public class DeclareAtConstructorDeclaration extends DeclareAnnotationDeclaratio
 	public static final ChildPropertyDescriptor ANNOTATION_NAME_PROPERTY =
 		internalAnnotationNamePropertyFactory(DeclareAtConstructorDeclaration.class);
 
-	private static final List PROPERTY_DESCRIPTORS;
+	private static final List<StructuralPropertyDescriptor> PROPERTY_DESCRIPTORS;
 
 	static {
-		List propertyList = new ArrayList(3);
-		createPropertyList(DeclareAtConstructorDeclaration.class, propertyList);
-		addProperty(JAVADOC_PROPERTY, propertyList);
-		addProperty(PATTERN_PROPERTY, propertyList);
-		addProperty(ANNOTATION_NAME_PROPERTY, propertyList);
-		PROPERTY_DESCRIPTORS = reapPropertyList(propertyList);
+		StructuralPropertyList propertyList = new StructuralPropertyList(DeclareAtConstructorDeclaration.class, 3);
+		propertyList.add(JAVADOC_PROPERTY);
+		propertyList.add(PATTERN_PROPERTY);
+		propertyList.add(ANNOTATION_NAME_PROPERTY);
+		PROPERTY_DESCRIPTORS = propertyList.reap();
 	}
 
 	DeclareAtConstructorDeclaration(AST ast) {
@@ -55,8 +53,7 @@ public class DeclareAtConstructorDeclaration extends DeclareAnnotationDeclaratio
 		result.setJavadoc((Javadoc) ASTNode.copySubtree(target, getJavadoc()));
 		result.setPatternNode((PatternNode) ASTNode.copySubtree(target,
 				getPatternNode()));
-		result.setAnnotationName((SimpleName) ASTNode.copySubtree(target,
-				getAnnotationName()));
+		result.setAnnotationName(cloneAnnotationName(target));
 		return result;
 	}
 
@@ -90,8 +87,9 @@ public class DeclareAtConstructorDeclaration extends DeclareAnnotationDeclaratio
 	 * There are no modifiers declared for DeclareErrorDeclaration - therefore
 	 * we don't do anything with this
 	 */
+	@SuppressWarnings("deprecation") // JLS2 API, required by BodyDeclaration
 	SimplePropertyDescriptor internalModifiersProperty() {
-		return internalModifiersPropertyFactory(DeclareErrorDeclaration.class);
+		return internalModifiersPropertyFactory(DeclareAtConstructorDeclaration.class);
 	}
 
 	/*
@@ -101,7 +99,7 @@ public class DeclareAtConstructorDeclaration extends DeclareAnnotationDeclaratio
 	 * we don't do anything with this
 	 */
 	ChildListPropertyDescriptor internalModifiers2Property() {
-		return internalModifiers2PropertyFactory(DeclareErrorDeclaration.class);
+		return internalModifiers2PropertyFactory(DeclareAtConstructorDeclaration.class);
 	}
 
 	/*
@@ -122,14 +120,14 @@ public class DeclareAtConstructorDeclaration extends DeclareAnnotationDeclaratio
 	 *         {@link StructuralPropertyDescriptor})
 	 * @since 3.0
 	 */
-	public static List propertyDescriptors(int apiLevel) {
+	public static List<StructuralPropertyDescriptor> propertyDescriptors(int apiLevel) {
 		return PROPERTY_DESCRIPTORS;
 	}
 
 	/*
 	 * (omit javadoc for this method) Method declared on ASTNode.
 	 */
-	final List internalStructuralPropertiesForType(int apiLevel) {
+	final List<StructuralPropertyDescriptor> internalStructuralPropertiesForType(int apiLevel) {
 		return propertyDescriptors(apiLevel);
 	}
 

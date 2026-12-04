@@ -15,5 +15,5 @@ import org.aspectj.weaver.ResolvedType;
 
 public interface IReflectionWorld {
 	AnnotationFinder getAnnotationFinder();
-	ResolvedType resolve(Class aClass);
+	ResolvedType resolve(Class<?> aClass);
 }

@@ -64,7 +64,7 @@ public class Java15ReflectionBasedReferenceTypeDelegate extends ReflectionBasedR
 	}
 
 	@Override
-	public void initialize(ReferenceType aType, Class aClass, ClassLoader classLoader, World aWorld) {
+	public void initialize(ReferenceType aType, Class<?> aClass, ClassLoader classLoader, World aWorld) {
 		super.initialize(aType, aClass, classLoader, aWorld);
 		myType = AjTypeSystem.getAjType(aClass);
 		annotationFinder = new Java15AnnotationFinder();
@@ -196,7 +196,7 @@ public class Java15ReflectionBasedReferenceTypeDelegate extends ReflectionBasedR
 			return workInProgressSetOfVariables;
 		}
 		if (this.typeVariables == null) {
-			java.lang.reflect.TypeVariable[] tVars = this.getBaseClass().getTypeParameters();
+			java.lang.reflect.TypeVariable<?>[] tVars = this.getBaseClass().getTypeParameters();
 			TypeVariable[] rTypeVariables = new TypeVariable[tVars.length];
 			// basic initialization
 			for (int i = 0; i < tVars.length; i++) {
@@ -226,7 +226,7 @@ public class Java15ReflectionBasedReferenceTypeDelegate extends ReflectionBasedR
 	public ResolvedMember[] getDeclaredMethods() {
 		if (methods == null) {
 			Method[] reflectMethods = this.myType.getDeclaredMethods();
-			Constructor[] reflectCons = this.myType.getDeclaredConstructors();
+			Constructor<?>[] reflectCons = this.myType.getDeclaredConstructors();
 			ResolvedMember[] rMethods = new ResolvedMember[reflectMethods.length + reflectCons.length];
 			for (int i = 0; i < reflectMethods.length; i++) {
 				rMethods[i] = createGenericMethodMember(reflectMethods[i]);

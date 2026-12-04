@@ -31,7 +31,7 @@ public abstract class DeclareAnnotationDeclaration extends DeclareDeclaration {
 	 *
 	 * @return the property descriptor
 	 */
-	static final ChildPropertyDescriptor internalAnnotationNamePropertyFactory(Class nodeClass) {
+	static final ChildPropertyDescriptor internalAnnotationNamePropertyFactory(Class<?> nodeClass) {
 		return new ChildPropertyDescriptor(nodeClass, "annotationName", SimpleName.class, MANDATORY, NO_CYCLE_RISK); //$NON-NLS-1$
 	}
 
@@ -41,7 +41,7 @@ public abstract class DeclareAnnotationDeclaration extends DeclareDeclaration {
 	 *
 	 * @return the property descriptor
 	 */
-	static final ChildPropertyDescriptor internalPatternNodePropertyFactory(Class nodeClass) {
+	static final ChildPropertyDescriptor internalPatternNodePropertyFactory(Class<?> nodeClass) {
 		return new ChildPropertyDescriptor(nodeClass, "pattern", PatternNode.class, MANDATORY, NO_CYCLE_RISK); //$NON-NLS-1$
 	}
 
@@ -84,6 +84,18 @@ public abstract class DeclareAnnotationDeclaration extends DeclareDeclaration {
 			}
 		}
 		return this.name;
+	}
+
+	/**
+	 * Clones the annotation name. The name holds the whole annotation text (for example "@Deprecated"), which is not a valid
+	 * identifier, so it cannot be cloned using {@link SimpleName#clone0(AST)}, which validates the identifier.
+	 */
+	final SimpleName cloneAnnotationName(AST target) {
+		SimpleName annotationName = getAnnotationName();
+		SimpleName copy = new SimpleName(target);
+		copy.internalSetIdentifier(annotationName.getIdentifier());
+		copy.setSourceRange(annotationName.getStartPosition(), annotationName.getLength());
+		return copy;
 	}
 
 	/**

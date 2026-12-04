@@ -128,8 +128,8 @@ public class ExtensionTest extends AjcTestCase {
 	public void testMessageSourceStartEnd() {
 		String[] args = new String[] { "UnusedImport.java", "-warn:unusedImport" };
 		CompilationResult result = ajc(baseDir, args);
-		List l = result.getWarningMessages();
-		IMessage m = ((IMessage) l.get(0));
+		List<IMessage> l = result.getWarningMessages();
+		IMessage m = l.get(0);
 		assertTrue("Expected source start to be 7 but was " + m.getSourceStart(), m.getSourceStart() == 7);
 		assertTrue("Expected source end to be 20 but was " + m.getSourceEnd(), m.getSourceEnd() == 20);
 	}

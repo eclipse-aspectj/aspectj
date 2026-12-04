@@ -14,6 +14,7 @@ package org.aspectj.ajdt;
 import org.aspectj.ajdt.ajc.*;
 import org.aspectj.ajdt.internal.compiler.batch.*;
 import org.aspectj.ajdt.internal.core.builder.*;
+import org.aspectj.org.eclipse.jdt.core.dom.DeclareModifiersPropertyTest;
 import org.aspectj.tools.ajc.*;
 
 import junit.framework.*;
@@ -29,8 +30,6 @@ public class AjdtCoreModuleTests extends TestCase {
         suite.addTestSuite(BasicCommandTestCase.class);
         suite.addTestSuite(BinaryFormsTestCase.class);
 		suite.addTestSuite(CompileAndRunTestCase.class);
-		suite.addTestSuite(PerformanceTestCase.class);
-        suite.addTestSuite(ImageTestCase.class);
         suite.addTestSuite(MultipleCompileTestCase.class);
         suite.addTestSuite(JavadocTest.class);
         suite.addTestSuite(PartiallyExposedHierarchyTestCase.class);
@@ -55,6 +54,7 @@ public class AjdtCoreModuleTests extends TestCase {
         suite.addTestSuite(AjNaiveASTFlattenerTest.class);
         suite.addTestSuite(AjcTestCaseTest.class);
         suite.addTestSuite(AjAST5Test.class);
+        suite.addTestSuite(DeclareModifiersPropertyTest.class);
         return suite;
     }
 

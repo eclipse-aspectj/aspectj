@@ -548,38 +548,6 @@ public class WeavingAdaptor implements IMessageContext {
 		return true;
 	}
 
-	/**
-	 * We allow @AJ aspect weaving so that we can add aspectOf() as part of the weaving (and not part of the source compilation)
-	 *
-	 * @param name
-	 * @param bytes bytecode (from classloader), allow to NOT lookup stuff on disk again during resolve
-	 * @return true if @Aspect
-	 */
-	private boolean shouldWeaveAnnotationStyleAspect(String name, byte[] bytes) {
-		if (delegateForCurrentClass == null) {
-			// if (weaver.getWorld().isASMAround()) return asmCheckAnnotationStyleAspect(bytes);
-			// else
-			ensureDelegateInitialized(name, bytes);
-		}
-		return (delegateForCurrentClass.isAnnotationStyleAspect());
-	}
-
-	// private boolean asmCheckAnnotationStyleAspect(byte[] bytes) {
-	// IsAtAspectAnnotationVisitor detector = new IsAtAspectAnnotationVisitor();
-	//
-	// ClassReader cr = new ClassReader(bytes);
-	// try {
-	// cr.accept(detector, true);//, ClassReader.SKIP_DEBUG | ClassReader.SKIP_CODE | ClassReader.SKIP_FRAMES);
-	// } catch (Exception spe) {
-	// // if anything goes wrong, e.g., an NPE, then assume it's NOT an @AspectJ aspect...
-	// System.err.println("Unexpected problem parsing bytes to discover @Aspect annotation");
-	// spe.printStackTrace();
-	// return false;
-	// }
-	//
-	// return detector.isAspect();
-	// }
-
 	protected void ensureDelegateInitialized(String name, byte[] bytes) {
 		if (delegateForCurrentClass == null) {
 			BcelWorld world = (BcelWorld) weaver.getWorld();
@@ -597,22 +565,6 @@ public class WeavingAdaptor implements IMessageContext {
 	 */
 	private byte[] getWovenBytes(String name, byte[] bytes) throws IOException {
 		WeavingClassFileProvider wcp = new WeavingClassFileProvider(name, bytes);
-		weaver.weave(wcp);
-		return wcp.getBytes();
-	}
-
-	/**
-	 * Weave a set of bytes defining a class for only what is needed to turn @AspectJ aspect in a usefull form ie with aspectOf
-	 * method - see #113587
-	 *
-	 * @param name the name of the class being woven
-	 * @param bytes the bytes that define the class
-	 * @return byte[] the woven bytes for the class
-	 * @throws IOException
-	 */
-	private byte[] getAtAspectJAspectBytes(String name, byte[] bytes) throws IOException {
-		WeavingClassFileProvider wcp = new WeavingClassFileProvider(name, bytes);
-		wcp.setApplyAtAspectJMungersOnly();
 		weaver.weave(wcp);
 		return wcp.getBytes();
 	}
@@ -909,10 +861,6 @@ public class WeavingAdaptor implements IMessageContext {
 				dump(name, bytes, true);
 			}
 
-		}
-
-		public void setApplyAtAspectJMungersOnly() {
-			isApplyAtAspectJMungersOnly = true;
 		}
 
 		public boolean isApplyAtAspectJMungersOnly() {

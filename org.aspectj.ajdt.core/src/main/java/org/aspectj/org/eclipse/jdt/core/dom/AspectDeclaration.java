@@ -29,23 +29,21 @@ public class AspectDeclaration extends AjTypeDeclaration {
 	public static final SimplePropertyDescriptor PRIVILEGED_PROPERTY = new SimplePropertyDescriptor(AspectDeclaration.class,
 			"privileged", boolean.class, MANDATORY); //$NON-NLS-1$
 
-	protected static List aspectPROPERTY_DESCRIPTORS_2_0;
-	protected static List aspectPROPERTY_DESCRIPTORS_3_0;
+	protected static List<StructuralPropertyDescriptor> aspectPROPERTY_DESCRIPTORS_2_0;
+	protected static List<StructuralPropertyDescriptor> aspectPROPERTY_DESCRIPTORS_3_0;
 
 	static {
-		List temporary = new ArrayList();
-		createPropertyList(AspectDeclaration.class, temporary);
+		StructuralPropertyList temporary = new StructuralPropertyList(AspectDeclaration.class, 0);
 		temporary.addAll(ajPROPERTY_DESCRIPTORS_2_0);
-		addProperty(PERCLAUSE_PROPERTY, temporary);
-		addProperty(PRIVILEGED_PROPERTY, temporary);
-		aspectPROPERTY_DESCRIPTORS_2_0 = reapPropertyList(temporary);
+		temporary.add(PERCLAUSE_PROPERTY);
+		temporary.add(PRIVILEGED_PROPERTY);
+		aspectPROPERTY_DESCRIPTORS_2_0 = temporary.reap();
 
-		temporary.clear();
-		createPropertyList(AspectDeclaration.class, temporary);
+		temporary = new StructuralPropertyList(AspectDeclaration.class, 0);
 		temporary.addAll(ajPROPERTY_DESCRIPTORS_3_0);
-		addProperty(PERCLAUSE_PROPERTY, temporary);
-		addProperty(PRIVILEGED_PROPERTY, temporary);
-		aspectPROPERTY_DESCRIPTORS_3_0 = reapPropertyList(temporary);
+		temporary.add(PERCLAUSE_PROPERTY);
+		temporary.add(PRIVILEGED_PROPERTY);
+		aspectPROPERTY_DESCRIPTORS_3_0 = temporary.reap();
 	}
 
 	protected ASTNode perClause = null; // stays null if the aspect is an _implicit_ persingleton()
@@ -72,27 +70,23 @@ public class AspectDeclaration extends AjTypeDeclaration {
 	/*
 	 * (omit javadoc for this method) Method declared on ASTNode.
 	 */
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
-		AspectDeclaration result = new AspectDeclaration(target, perClause);
+		AspectDeclaration result = new AspectDeclaration(target, null);
 		result.setSourceRange(this.getStartPosition(), this.getLength());
 		result.setJavadoc((Javadoc) ASTNode.copySubtree(target, getJavadoc()));
-		if (this.ast.apiLevel == AST.JLS2_INTERNAL) {
-			result.internalSetModifiers(getModifiers());
-			result.setSuperclass((Name) ASTNode.copySubtree(target, getSuperclass()));
-			result.superInterfaces().addAll(ASTNode.copySubtrees(target, superInterfaces()));
-		}
 		result.setInterface(isInterface());
 		result.setAspect(isAspect());
 		result.setPrivileged(isPrivileged());
 		result.setName((SimpleName) getName().clone(target));
-		if (this.ast.apiLevel >= AST.JLS3) {
-			result.modifiers().addAll(ASTNode.copySubtrees(target, modifiers()));
-			result.typeParameters().addAll(ASTNode.copySubtrees(target, typeParameters()));
-			result.setSuperclassType((Type) ASTNode.copySubtree(target, getSuperclassType()));
-			result.superInterfaceTypes().addAll(ASTNode.copySubtrees(target, superInterfaceTypes()));
-		}
+		result.modifiers().addAll(ASTNode.copySubtrees(target, modifiers()));
+		result.typeParameters().addAll(ASTNode.copySubtrees(target, typeParameters()));
+		result.setSuperclassType((Type) ASTNode.copySubtree(target, getSuperclassType()));
+		result.superInterfaceTypes().addAll(ASTNode.copySubtrees(target, superInterfaceTypes()));
 		result.bodyDeclarations().addAll(ASTNode.copySubtrees(target, bodyDeclarations()));
-		result.setPerClause(getPerClause().clone(target));
+		if (getPerClause() != null) {
+			result.setPerClause(getPerClause().clone(target));
+		}
 		return result;
 	}
 
@@ -103,24 +97,14 @@ public class AspectDeclaration extends AjTypeDeclaration {
 		boolean visitChildren = visitor.visit(this);
 		if (visitChildren) {
 			// visit children in normal left to right reading order
-			if (this.ast.apiLevel == AST.JLS2_INTERNAL) {
-				acceptChild(visitor, getJavadoc());
-				acceptChild(visitor, getName());
-				acceptChild(visitor, getSuperclass());
-				acceptChildren(visitor, this.superInterfaceNames);
-				acceptChild(visitor, this.perClause);
-				acceptChildren(visitor, this.bodyDeclarations);
-			}
-			if (this.ast.apiLevel >= AST.JLS3) {
-				acceptChild(visitor, getJavadoc());
-				acceptChildren(visitor, this.modifiers);
-				acceptChild(visitor, getName());
-				acceptChildren(visitor, this.typeParameters);
-				acceptChild(visitor, getSuperclassType());
-				acceptChildren(visitor, this.superInterfaceTypes);
-				acceptChild(visitor, this.perClause);
-				acceptChildren(visitor, this.bodyDeclarations);
-			}
+			acceptChild(visitor, getJavadoc());
+			acceptChildren(visitor, this.modifiers);
+			acceptChild(visitor, getName());
+			acceptChildren(visitor, this.typeParameters);
+			acceptChild(visitor, getSuperclassType());
+			acceptChildren(visitor, this.superInterfaceTypes);
+			acceptChild(visitor, this.perClause);
+			acceptChildren(visitor, this.bodyDeclarations);
 		}
 		visitor.endVisit(this);
 	}
@@ -164,7 +148,7 @@ public class AspectDeclaration extends AjTypeDeclaration {
 	 * @return a list of property descriptors (element type: {@link StructuralPropertyDescriptor})
 	 * @since 3.0
 	 */
-	public static List propertyDescriptors(int apiLevel) {
+	public static List<StructuralPropertyDescriptor> propertyDescriptors(int apiLevel) {
 		if (apiLevel == AST.JLS2_INTERNAL) {
 			return aspectPROPERTY_DESCRIPTORS_2_0;
 		} else {
@@ -206,6 +190,7 @@ public class AspectDeclaration extends AjTypeDeclaration {
 		postValueChange(PRIVILEGED_PROPERTY);
 	}
 
+	@SuppressWarnings("rawtypes")
 	public List getAdvice() {
 		// ajh02: method added
 		List bd = bodyDeclarations();

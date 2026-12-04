@@ -30,7 +30,6 @@ import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.DefaultHandler;
-import org.xml.sax.helpers.XMLReaderFactory;
 
 /**
  *
@@ -69,7 +68,9 @@ public class DocumentParser extends DefaultHandler {
 	private final static String POINTCUT_ELEMENT = "pointcut";
 	private final static String BEFORE_ELEMENT = "before";
 	private final static String AFTER_ELEMENT = "after";
+	@SuppressWarnings("unused")
 	private final static String AFTER_RETURNING_ELEMENT = "after-returning";
+	@SuppressWarnings("unused")
 	private final static String AFTER_THROWING_ELEMENT = "after-throwing";
 	private final static String AROUND_ELEMENT = "around";
 	private final static String WITHIN_ATTRIBUTE = "within";
@@ -160,17 +161,7 @@ public class DocumentParser extends DefaultHandler {
 	}
 
 	private static XMLReader getXMLReader() throws SAXException, ParserConfigurationException {
-		XMLReader xmlReader = null;
-		/* Try this first for Java 5 */
-		try {
-			xmlReader = XMLReaderFactory.createXMLReader();
-		}
-
-		/* .. and ignore "System property ... not set" and then try this instead */
-		catch (SAXException ex) {
-			xmlReader = SAXParserFactory.newInstance().newSAXParser().getXMLReader();
-		}
-		return xmlReader;
+		return SAXParserFactory.newInstance().newSAXParser().getXMLReader();
 	}
 
 	public InputSource resolveEntity(String publicId, String systemId) throws SAXException {

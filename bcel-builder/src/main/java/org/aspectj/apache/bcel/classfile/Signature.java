@@ -156,6 +156,7 @@ public final class Signature extends Attribute {
 	/**
 	 * Extends ByteArrayInputStream to make 'unreading' chars possible.
 	 */
+	@SuppressWarnings("unused")
 	private static final class MyByteArrayInputStream extends ByteArrayInputStream {
 		MyByteArrayInputStream(String data) {
 			super(data.getBytes());

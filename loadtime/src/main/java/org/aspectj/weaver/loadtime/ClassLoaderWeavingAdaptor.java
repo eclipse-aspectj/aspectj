@@ -74,6 +74,7 @@ import sun.misc.Unsafe;
  * @author David Knibb
  * @author John Kew
  */
+@SuppressWarnings("restriction")
 public class ClassLoaderWeavingAdaptor extends WeavingAdaptor {
 
 	private final static String AOP_XML = Constants.AOP_USER_XML + ";" + Constants.AOP_AJC_XML + ";" + Constants.AOP_OSGI_XML;
@@ -1297,7 +1298,6 @@ public class ClassLoaderWeavingAdaptor extends WeavingAdaptor {
 		return MethodHandles.lookup().unreflect(method);
 	}
 
-	@SuppressWarnings("SameParameterValue")
 	private static Class<?> getMirrorClass(String originalClass, String mirrorClass, boolean removeMethods)
 		throws IOException, ClassNotFoundException
 	{
@@ -1329,6 +1329,7 @@ public class ClassLoaderWeavingAdaptor extends WeavingAdaptor {
 		private final String mirrorClass;
 
 		public ClassNameRemapper(String originalClass, String mirrorClass) {
+			super(Opcodes.ASM9);
 			this.originalClass = originalClass.replace('.', '/');
 			this.mirrorClass = mirrorClass.replace('.', '/');
 		}

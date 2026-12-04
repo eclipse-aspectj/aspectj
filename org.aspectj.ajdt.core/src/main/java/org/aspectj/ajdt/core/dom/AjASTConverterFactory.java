@@ -23,6 +23,7 @@ import org.eclipse.core.runtime.IProgressMonitor;
  * @author AndyClement
  */
 public class AjASTConverterFactory implements IASTConverterFactory {
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public ASTConverter getASTConverter(Map options, boolean resolveBindings, IProgressMonitor monitor) {
 		return new AjASTConverter(options,resolveBindings,monitor);
 	}

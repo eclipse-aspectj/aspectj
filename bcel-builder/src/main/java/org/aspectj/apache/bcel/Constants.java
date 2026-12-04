@@ -564,6 +564,7 @@ public interface Constants {
 	Type[] types = new Type[256];
 	long[] instFlags = new long[256];
 
+	@SuppressWarnings("unchecked")
 	Class<Throwable>[][] instExcs = new Class[256][];
 
 	Object _unused = ConstantsInitializer.initialize();

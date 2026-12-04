@@ -195,6 +195,7 @@ public class WeaverAdapter implements IClassFileProvider, IWeaveRequestor, Itera
 	 *
 	 * @see org.aspectj.weaver.IWeaveRequestor#acceptResult(org.aspectj.weaver.bcel.UnwovenClassFile)
 	 */
+	@SuppressWarnings("unchecked")
 	public void acceptResult(IUnwovenClassFile result) {
 		char[] key = result.getClassNameAsChars();
 		removeFromMap(lastReturnedResult.result().compiledTypes, key);

@@ -26,8 +26,8 @@ public class MultiProjTestMessageHandler implements IBuildMessageHandler {
 
 	private final boolean VERBOSE = false;
 
-	private boolean receivedNonIncrementalBuildMessage = false;
-	private boolean receivedBatchBuildMessage = false;
+//	private boolean receivedNonIncrementalBuildMessage = false;
+//	private boolean receivedBatchBuildMessage = false;
 
 	private List<IMessage> errorMessages;
 	private List<IMessage> warningMessages;
@@ -123,8 +123,8 @@ public class MultiProjTestMessageHandler implements IBuildMessageHandler {
 	}
 
 	public void reset() {
-		receivedNonIncrementalBuildMessage = false;
-		receivedBatchBuildMessage = false;
+//		receivedNonIncrementalBuildMessage = false;
+//		receivedBatchBuildMessage = false;
 		errorMessages.clear();
 		warningMessages.clear();
 		weavingMessages.clear();

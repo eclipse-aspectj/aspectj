@@ -30,7 +30,6 @@ public class RuntimeModuleTests extends TestCase {
 		suite.addTestSuite(SignatureTest.class);
 		suite.addTestSuite(JoinPointImplTest.class);
 		suite.addTestSuite(StringMakerTest.class);
-		// suite.addTestSuite(RuntimePerformanceTest.class);
 		suite.addTestSuite(AjTypeTest.class);
 		suite.addTestSuite(AjTypeWithAspectsTest.class);
 		suite.addTestSuite(InterTypeTest.class);

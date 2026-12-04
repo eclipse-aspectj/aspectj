@@ -1313,6 +1313,7 @@ public abstract class World implements Dump.INode {
 					MessageUtil.info("MEMORY: types collected through garbage collection #" + collectedTypes + " entries"));
 		}
 
+		@SuppressWarnings("unused")
 		public void checkq() {
 			if (!memoryProfiling) {
 				return;

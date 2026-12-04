@@ -45,13 +45,12 @@ public class UnresolvedTypeVariableReferenceType extends UnresolvedType implemen
 			resolvedTypeVariable = typeVariable.resolve(world);
 			tvrt = new TypeVariableReferenceType(resolvedTypeVariable, world);
 		} else {
-			boolean foundOK = false;
 			resolvedTypeVariable = typeVariableScope.getTypeVariableNamed(typeVariable.getName());
 			// FIXME asc remove this when the shared type var stuff is sorted
+			// scope lookup misses type variables declared on an ITD's target type or aspect (see ParentChildRelationship in 
+			// GenericsTests); remove when the scope can see those.
 			if (resolvedTypeVariable == null) {
 				resolvedTypeVariable = typeVariable.resolve(world);
-			} else {
-				foundOK = true;
 			}
 			tvrt = new TypeVariableReferenceType(resolvedTypeVariable, world);
 		}

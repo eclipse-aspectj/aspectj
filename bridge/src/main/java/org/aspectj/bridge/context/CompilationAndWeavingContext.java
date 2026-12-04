@@ -215,6 +215,7 @@ public class CompilationAndWeavingContext {
 	}
 
 	private static class ContextTokenImpl implements ContextToken {
+		@SuppressWarnings("unused")
 		public int tokenId;
 
 		public ContextTokenImpl(int id) {

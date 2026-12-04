@@ -64,6 +64,7 @@ public class AjAST extends AST {
 	 * @param isResolved whether the given compilation unit declaration is resolved
 	 * @return the compilation unit node
 	 */
+	@SuppressWarnings("rawtypes")
 	public static CompilationUnit convertCompilationUnit(
 		int level,
 		org.aspectj.org.eclipse.jdt.internal.compiler.ast.CompilationUnitDeclaration compilationUnitDeclaration,

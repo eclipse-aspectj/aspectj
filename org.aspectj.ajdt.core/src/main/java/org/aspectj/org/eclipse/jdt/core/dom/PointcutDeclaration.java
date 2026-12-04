@@ -11,7 +11,6 @@
 package org.aspectj.org.eclipse.jdt.core.dom;
 
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -90,6 +89,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 	 * The "modifiers" structural property of this node type (JLS2 API only).
 	 * @since 3.0
 	 */
+	@SuppressWarnings("deprecation") // JLS2 API
 	public static final SimplePropertyDescriptor MODIFIERS_PROPERTY =
 		internalModifiersPropertyFactory(PointcutDeclaration.class);
 
@@ -106,7 +106,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 	 * or null if uninitialized.
 	 * @since 3.0
 	 */
-	private static final List PROPERTY_DESCRIPTORS_2_0;
+	private static final List<StructuralPropertyDescriptor> PROPERTY_DESCRIPTORS_2_0;
 
 	/**
 	 * A list of property descriptors (element type:
@@ -114,28 +114,26 @@ public class PointcutDeclaration extends BodyDeclaration {
 	 * or null if uninitialized.
 	 * @since 3.1
 	 */
-	private static final List PROPERTY_DESCRIPTORS_3_0;
+	private static final List<StructuralPropertyDescriptor> PROPERTY_DESCRIPTORS_3_0;
 
 	static {
-		List propertyList = new ArrayList(6);
-		createPropertyList(PointcutDeclaration.class, propertyList);
-		addProperty(JAVADOC_PROPERTY, propertyList);
-		addProperty(MODIFIERS_PROPERTY, propertyList);
-		addProperty(NAME_PROPERTY, propertyList);
-		addProperty(DESIGNATOR_PROPERTY, propertyList);
-		addProperty(PARAMETERS_PROPERTY, propertyList);
+		StructuralPropertyList propertyList = new StructuralPropertyList(PointcutDeclaration.class, 6);
+		propertyList.add(JAVADOC_PROPERTY);
+		propertyList.add(MODIFIERS_PROPERTY);
+		propertyList.add(NAME_PROPERTY);
+		propertyList.add(DESIGNATOR_PROPERTY);
+		propertyList.add(PARAMETERS_PROPERTY);
 
-		PROPERTY_DESCRIPTORS_2_0 = reapPropertyList(propertyList);
+		PROPERTY_DESCRIPTORS_2_0 = propertyList.reap();
 
-		propertyList = new ArrayList(6);
-		createPropertyList(PointcutDeclaration.class, propertyList);
-		addProperty(JAVADOC_PROPERTY, propertyList);
-		addProperty(MODIFIERS2_PROPERTY, propertyList);
-		addProperty(NAME_PROPERTY, propertyList);
-		addProperty(DESIGNATOR_PROPERTY, propertyList);
-		addProperty(PARAMETERS_PROPERTY, propertyList);
+		propertyList = new StructuralPropertyList(PointcutDeclaration.class, 6);
+		propertyList.add(JAVADOC_PROPERTY);
+		propertyList.add(MODIFIERS2_PROPERTY);
+		propertyList.add(NAME_PROPERTY);
+		propertyList.add(DESIGNATOR_PROPERTY);
+		propertyList.add(PARAMETERS_PROPERTY);
 
-		PROPERTY_DESCRIPTORS_3_0 = reapPropertyList(propertyList);
+		PROPERTY_DESCRIPTORS_3_0 = propertyList.reap();
 	}
 
 	/**
@@ -149,7 +147,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 	 * {@link StructuralPropertyDescriptor})
 	 * @since 3.0
 	 */
-	public static List propertyDescriptors(int apiLevel) {
+	public static List<StructuralPropertyDescriptor> propertyDescriptors(int apiLevel) {
 		if (apiLevel == AST.JLS2_INTERNAL) {
 			return PROPERTY_DESCRIPTORS_2_0;
 		} else {
@@ -179,7 +177,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 	 * Method declared on ASTNode.
 	 * @since 3.0
 	 */
-	final List internalStructuralPropertiesForType(int apiLevel) {
+	final List<StructuralPropertyDescriptor> internalStructuralPropertiesForType(int apiLevel) {
 		return propertyDescriptors(apiLevel);
 	}
 
@@ -234,6 +232,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
+	@SuppressWarnings("rawtypes")
 	final List internalGetChildListProperty(ChildListPropertyDescriptor property) {
 		if (property == MODIFIERS2_PROPERTY) {
 			return modifiers();
@@ -255,6 +254,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on BodyDeclaration.
 	 */
+//	@SuppressWarnings("deprecation") // JLS2 API, required by BodyDeclaration
 	final SimplePropertyDescriptor internalModifiersProperty() {
 		return MODIFIERS_PROPERTY;
 	}
@@ -276,6 +276,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 	/* (omit javadoc for this method)
 	 * Method declared on ASTNode.
 	 */
+	@SuppressWarnings("unchecked")
 	ASTNode clone0(AST target) {
 		PointcutDeclaration result = new PointcutDeclaration(target);
 		result.setSourceRange(this.getStartPosition(), this.getLength());
@@ -284,7 +285,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 		if (this.ast.apiLevel == AST.JLS2_INTERNAL) {
 			result.internalSetModifiers(getModifiers());
 		}
-		if (this.ast.apiLevel >= AST.JLS3) {
+		if (this.ast.apiLevel >= AST.JLS3_INTERNAL) {
 			result.modifiers().addAll(ASTNode.copySubtrees(target, modifiers()));
 		}
 		result.setName((SimpleName) getName().clone(target));
@@ -314,7 +315,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 			if (visitChildren) {
 				// visit children in normal left to right reading order
 				acceptChild(ajvis, getJavadoc());
-				if (this.ast.apiLevel >= AST.JLS3) {
+				if (this.ast.apiLevel >= AST.JLS3_INTERNAL) {
 					acceptChildren(ajvis, this.modifiers);
 				}
 				acceptChild(ajvis, getName());
@@ -332,6 +333,7 @@ public class PointcutDeclaration extends BodyDeclaration {
 	 * @return the live list of method parameter declarations
 	 *    (element type: <code>SingleVariableDeclaration</code>)
 	 */
+	@SuppressWarnings("rawtypes")
 	public List parameters() {
 		return this.parameters;
 	}

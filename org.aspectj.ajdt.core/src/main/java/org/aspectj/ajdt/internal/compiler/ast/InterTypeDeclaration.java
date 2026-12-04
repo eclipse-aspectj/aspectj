@@ -300,7 +300,7 @@ public abstract class InterTypeDeclaration extends AjMethodDeclaration {
 		}
 	}
 
-	protected List makeEffectiveSignatureAttribute(
+	protected List<IAttribute> makeEffectiveSignatureAttribute(
 		ResolvedMember sig,
 		Shadow.Kind kind,
 		boolean weaveBody)

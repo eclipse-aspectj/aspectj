@@ -25,11 +25,12 @@ import java.lang.reflect.InvocationTargetException;
  *
  * @author Alexandre Vasseur
  */
+@SuppressWarnings({"unchecked","deprecation"})
 public class Aspects {
 
-    private final static Class[] EMPTY_CLASS_ARRAY = new Class[0];
-    private final static Class[] PEROBJECT_CLASS_ARRAY = new Class[]{Object.class};
-    private final static Class[] PERTYPEWITHIN_CLASS_ARRAY = new Class[]{Class.class};
+    private final static Class<?>[] EMPTY_CLASS_ARRAY = new Class[0];
+    private final static Class<?>[] PEROBJECT_CLASS_ARRAY = new Class[]{Object.class};
+    private final static Class<?>[] PERTYPEWITHIN_CLASS_ARRAY = new Class[]{Class.class};
     private final static Object[] EMPTY_OBJECT_ARRAY = new Object[0];
     private final static String ASPECTOF = "aspectOf";
     private final static String HASASPECT = "hasAspect";
@@ -172,7 +173,7 @@ public class Aspects {
         return checkHasAspect(method, aspectClass);
     }
 
-    private static Method checkHasAspect(Method method, Class<?> aspectClass) throws NoSuchMethodException {
+	private static Method checkHasAspect(Method method, Class<?> aspectClass) throws NoSuchMethodException {
         method.setAccessible(true);
         if (!method.isAccessible()
             || !Modifier.isPublic(method.getModifiers())

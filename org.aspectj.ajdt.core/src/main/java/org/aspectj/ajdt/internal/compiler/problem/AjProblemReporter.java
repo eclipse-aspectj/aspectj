@@ -669,6 +669,7 @@ public class AjProblemReporter extends ProblemReporter {
 		return problem;
 	}
 
+	@SuppressWarnings("serial")
 	private static class MessageIssued extends RuntimeException {
 		public String getMessage() {
 			return "message issued...";

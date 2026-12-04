@@ -25,7 +25,6 @@ import java.util.Properties;
 import java.util.Set;
 
 import org.aspectj.apache.bcel.Constants;
-import org.aspectj.apache.bcel.classfile.BootstrapMethods;
 import org.aspectj.apache.bcel.classfile.ConstantPool;
 import org.aspectj.apache.bcel.classfile.Method;
 import org.aspectj.apache.bcel.classfile.annotation.AnnotationGen;
@@ -199,6 +198,7 @@ class BcelClassWeaver implements IClassWeaver {
 	 * Process the shadow mungers into array 'buckets', each bucket represents a shadow kind and contains a list of shadowmungers
 	 * that could potentially apply at that shadow kind.
 	 */
+	@SuppressWarnings("unchecked")
 	private void indexShadowMungers() {
 		// beware the annoying property that SHADOW_KINDS[i].getKey == (i+1) !
 		indexedShadowMungers = new List[Shadow.MAX_SHADOW_KIND + 1];
@@ -2224,7 +2224,7 @@ class BcelClassWeaver implements IClassWeaver {
 		ConstantPool recipientCpg = recipient.getEnclosingClass().getConstantPool();
 
 		boolean isAcrossClass = donorCpg != recipientCpg;
-		BootstrapMethods bootstrapMethods = null;
+//		BootstrapMethods bootstrapMethods = null;
 		// first pass: copy the instructions directly, populate the srcToDest
 		// map,
 		// fix frame instructions
@@ -2300,7 +2300,6 @@ class BcelClassWeaver implements IClassWeaver {
 			} else if (fresh instanceof InstructionBranch) {
 				dest = ret.append((InstructionBranch) fresh);
 			} else if (fresh.isLocalVariableInstruction() || fresh instanceof RET) {
-
 				// IndexedInstruction indexed = (IndexedInstruction) fresh;
 				int oldIndex = fresh.getIndex();
 				int freshIndex;

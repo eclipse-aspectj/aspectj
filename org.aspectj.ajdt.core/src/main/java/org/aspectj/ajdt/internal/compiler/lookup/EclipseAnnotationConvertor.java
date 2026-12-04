@@ -61,6 +61,7 @@ public class EclipseAnnotationConvertor {
 		return annotationAJ;
 	}
 
+	@SuppressWarnings("serial")
 	static class MissingImplementationException extends RuntimeException {
 		MissingImplementationException(String reason) {
 			super(reason);
@@ -72,7 +73,6 @@ public class EclipseAnnotationConvertor {
 			NormalAnnotation normalAnnotation = (NormalAnnotation) annotation;
 			MemberValuePair[] memberValuePairs = normalAnnotation.memberValuePairs;
 			if (memberValuePairs != null) {
-				int memberValuePairsLength = memberValuePairs.length;
 				for (MemberValuePair memberValuePair : memberValuePairs) {
 					MethodBinding methodBinding = memberValuePair.binding;
 					if (methodBinding == null) {
@@ -103,9 +103,10 @@ public class EclipseAnnotationConvertor {
 						singleMemberAnnotation.memberValuePairs()[0].name), av));
 			}
 		} else if (annotation instanceof MarkerAnnotation) {
-			MarkerAnnotation markerAnnotation = (MarkerAnnotation) annotation;
+			// nothing to add: a marker annotation has no member values
+			// MarkerAnnotation markerAnnotation = (MarkerAnnotation) annotation;
 		} else {
-			// this is a marker annotation (no member value pairs)
+			// unrecognized kind of annotation
 			throw new MissingImplementationException(
 					"Please raise an AspectJ bug.  AspectJ does not know how to convert this annotation [" + annotation + "]");
 		}
