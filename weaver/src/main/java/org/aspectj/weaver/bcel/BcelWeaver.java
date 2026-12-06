@@ -9,7 +9,6 @@
 package org.aspectj.weaver.bcel;
 
 import java.io.ByteArrayInputStream;
-import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileFilter;
 import java.io.FileInputStream;
@@ -322,11 +321,11 @@ public class BcelWeaver {
 	}
 
 	private static byte[] readEntry(ZipFile zipFile, ZipEntry entry) throws IOException {
-		byte[] bytes = new byte[(int) entry.getSize()];
+		// The size the jar records for an entry is not necessarily the size of the entry, and above 2GB it does not fit
+		// an int, so read what the entry holds instead of sizing the array from the jar
 		try (InputStream in = zipFile.getInputStream(entry)) {
-			new DataInputStream(in).readFully(bytes);
+			return FileUtil.readAsByteArray(in);
 		}
-		return bytes;
 	}
 
 	private void addAspectCandidate(File inFile, String entryName, byte[] classBytes, List<ResolvedType> addedAspects)

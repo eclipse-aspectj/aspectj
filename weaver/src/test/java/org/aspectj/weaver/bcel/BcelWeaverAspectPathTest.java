@@ -12,6 +12,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -106,6 +108,29 @@ public class BcelWeaverAspectPathTest extends TestCase {
 		BcelWorld world = addToAspectPath(jar);
 
 		assertFalse(isRegisteredAspect(world, "crafted.MentionsMarkers"));
+	}
+
+	/**
+	 * The sizes a jar records for its entries are not part of the class data and need not agree with it. An entry that
+	 * claimed to be empty was read as empty, so the aspect in it went unnoticed.
+	 */
+	public void testAspectIsRegisteredWhenTheJarUnderstatesItsEntrySizes() throws IOException {
+		File jar = jarOf(plainClass("crafted.Plain"), annotationStyleAspect("crafted.Aspect1"));
+		setEntrySizesInCentralDirectory(jar, 0);
+
+		BcelWorld world = addToAspectPath(jar);
+
+		assertTrue(isRegisteredAspect(world, "crafted.Aspect1"));
+	}
+
+	/** A recorded size of 2GB or more does not fit an int, so the length it was cast to came out negative. */
+	public void testAspectIsRegisteredWhenTheJarClaimsEntriesLargerThanTwoGigabytes() throws IOException {
+		File jar = jarOf(plainClass("crafted.Plain"), annotationStyleAspect("crafted.Aspect1"));
+		setEntrySizesInCentralDirectory(jar, 0x80000000L);
+
+		BcelWorld world = addToAspectPath(jar);
+
+		assertTrue(isRegisteredAspect(world, "crafted.Aspect1"));
 	}
 
 	public void testAspectsAreRegisteredWhenTheSameJarIsAddedAgain() throws IOException {
@@ -294,6 +319,24 @@ public class BcelWeaverAspectPathTest extends TestCase {
 				jos.closeEntry();
 			}
 		}
+	}
+
+	/**
+	 * Overwrites the uncompressed size recorded for every entry of the jar, which is what {@link ZipEntry#getSize()}
+	 * reports. The entries themselves are untouched, as is the compressed size that reading them relies on.
+	 */
+	private static void setEntrySizesInCentralDirectory(File jar, long size) throws IOException {
+		byte[] bytes = Files.readAllBytes(jar.toPath());
+		ByteBuffer buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
+		int endRecord = bytes.length - 22; // the jars written here carry no trailing comment
+		int entries = buffer.getShort(endRecord + 10) & 0xFFFF;
+		int header = buffer.getInt(endRecord + 16);
+		for (int i = 0; i < entries; i++) {
+			buffer.putInt(header + 24, (int) size);
+			header += 46 + (buffer.getShort(header + 28) & 0xFFFF) + (buffer.getShort(header + 30) & 0xFFFF)
+					+ (buffer.getShort(header + 32) & 0xFFFF);
+		}
+		Files.write(jar.toPath(), bytes);
 	}
 
 	private static void deleteRecursively(File f) {
