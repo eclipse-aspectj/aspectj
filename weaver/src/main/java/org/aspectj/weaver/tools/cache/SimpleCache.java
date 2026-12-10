@@ -20,7 +20,6 @@ import java.security.ProtectionDomain;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Optional;
-import java.util.zip.CRC32;
 
 import org.aspectj.weaver.Dump;
 import org.aspectj.weaver.tools.Trace;
@@ -125,12 +124,8 @@ public class SimpleCache {
 	}
 
 	private String generateKey(String classname, byte[] bytes) {
-		CRC32 checksum = new CRC32();
-		checksum.update(bytes);
-		long crc = checksum.getValue();
 		classname = classname.replace("/", ".");
-		return classname + "-" + crc;
-
+		return classname + "-" + CacheKeyDigest.of(bytes);
 	}
 
 	/**

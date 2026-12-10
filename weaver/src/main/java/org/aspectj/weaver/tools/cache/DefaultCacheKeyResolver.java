@@ -17,18 +17,17 @@ import java.net.URLClassLoader;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.zip.CRC32;
 
 /**
  * Naive default class and classloader hashing implementation useful
  * for some multi-classloader environments.
  * <p>
  * This implementation creates classloader scopes of the form:<br>
- * "ExampleClassLoaderName.[crc hash]"
+ * "ExampleClassLoaderName.[hash]"
  * </p>
  * <p>
  * And weaved class keys of the form:<br>
- * "com.foo.BarClassName.[bytes len][crc].weaved"
+ * "com.foo.BarClassName.[hash].weaved"
  * </p>
  * <p>
  * And generated class keys of the form:<br>
@@ -41,8 +40,7 @@ public class DefaultCacheKeyResolver implements CacheKeyResolver {
 
 	/**
 	 * Create a scope from a set of urls and aspect urls. Creates scope
-	 * of the form "ExampleClassLoaderName.[md5sum]" or
-	 * "ExampleClassLoaderName.[crc]"
+	 * of the form "ExampleClassLoaderName.[hash]"
 	 *
 	 * @param cl	  the classloader which uses the cache, can be null
 	 * @param aspects the aspects
@@ -67,17 +65,9 @@ public class DefaultCacheKeyResolver implements CacheKeyResolver {
 		for (String url : hashableStrings) {
 			hashable.append(url);
 		}
-		String hash = null;
-		byte[] bytes = hashable.toString().getBytes();
-		hash = crc(bytes);
+		String hash = CacheKeyDigest.of(hashable.toString().getBytes());
 
 		return name + '.' + hash;
-	}
-
-	private String crc(byte[] input) {
-		CRC32 crc32 = new CRC32();
-		crc32.update(input);
-		return String.valueOf(crc32.getValue());
 	}
 
 	public String getGeneratedRegex() {
@@ -106,7 +96,7 @@ public class DefaultCacheKeyResolver implements CacheKeyResolver {
 	}
 
 	public CachedClassReference weavedKey(String className, byte[] original_bytes) {
-		String hash = crc(original_bytes);
+		String hash = CacheKeyDigest.of(original_bytes);
 		return new CachedClassReference(className + "." + hash + WEAVED_SUFFIX, className);
 
 	}

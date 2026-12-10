@@ -16,6 +16,7 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.zip.CRC32;
 
 import junit.framework.TestCase;
 
@@ -24,6 +25,11 @@ import junit.framework.TestCase;
 public class DefaultCacheKeyResolverTest extends TestCase {
 	byte[] FAKE_BYTES = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 	String FAKE_CLASS = "com.example.foo.Bar";
+
+	// Two different class bodies with the same CRC32 (3368671933). Aiming the CRC32 of a class file at a chosen value
+	// takes a few bytes of padding, so a key built from one cannot keep two versions of a class name apart.
+	byte[] CRC_TWIN_A = {72, 10, 76, 98, 24, 30, 1, 34, 23, 14};
+	byte[] CRC_TWIN_B = {52, 79, 7, 16, 27, 16, 68, 37, 17, 53};
 
 	DefaultCacheKeyResolver resolver = new DefaultCacheKeyResolver();
 
@@ -84,8 +90,23 @@ public class DefaultCacheKeyResolverTest extends TestCase {
 		assertEquals(FAKE_CLASS, resolver.keyToClass(ref.getKey()));
 	}
 
+	public void testWeavedKeyTellsApartBytesWithTheSameCrc() throws Exception {
+		CRC32 checksum = new CRC32();
+		checksum.update(CRC_TWIN_A);
+		long crcA = checksum.getValue();
+		checksum.reset();
+		checksum.update(CRC_TWIN_B);
+		assertEquals("test data is not a CRC32 collision any more", crcA, checksum.getValue());
+		assertFalse(Arrays.equals(CRC_TWIN_A, CRC_TWIN_B));
+
+		String keyA = resolver.weavedKey(FAKE_CLASS, CRC_TWIN_A).getKey();
+		String keyB = resolver.weavedKey(FAKE_CLASS, CRC_TWIN_B).getKey();
+		assertFalse("different class bytes share the cache key " + keyA, keyA.equals(keyB));
+		assertEquals(FAKE_CLASS, resolver.keyToClass(keyA));
+		assertEquals(FAKE_CLASS, resolver.keyToClass(keyB));
+	}
+
 	public void testCreateCacheKey() throws Exception {
-		// crc hashing
 		CachedClassReference ref = resolver.weavedKey(FAKE_CLASS, FAKE_BYTES);
 		assertTrue("key " + ref.getKey() + " does not match " + resolver.getWeavedRegex(), ref.getKey().matches(resolver.getWeavedRegex()));
 		String className = resolver.keyToClass(ref.getKey());
