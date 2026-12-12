@@ -633,7 +633,7 @@ public class ClassLoaderWeavingAdaptor extends WeavingAdaptor {
 				} else if ((fastMatchInfo = looksLikeStarDotDotStarExclude(exclude)) != null) {
 					excludeStarDotDotStar.add(fastMatchInfo);
 				} else if ((fastMatchInfo = looksLikeExactName(exclude)) != null) {
-					excludeExactName.add(exclude);
+					excludeExactName.add(fastMatchInfo);
 				} else if ((fastMatchInfo = looksLikeEndsWith(exclude)) != null) {
 					excludeEndsWith.add(fastMatchInfo);
 				} else if (exclude
@@ -664,10 +664,12 @@ public class ClassLoaderWeavingAdaptor extends WeavingAdaptor {
 			return null;
 		}
 		String subPattern = typePattern.substring(4, typePattern.length() - 1);
-		if (hasStarDot(subPattern, 0)) {
+		if (hasStarDot(subPattern, 0) || subPattern.indexOf('$') != -1) {
+			// a '$' makes this more than one name component, which this fast match cannot handle, so let the
+			// pattern go through the full matcher rather than dropping it
 			return null;
 		}
-		return subPattern.replace('$', '.');
+		return subPattern;
 	}
 
 	/**
@@ -775,24 +777,27 @@ public class ClassLoaderWeavingAdaptor extends WeavingAdaptor {
 			return true;
 		}
 
-		// still try to avoid ResolvedType if we have simple patterns
-		String fastClassName = className.replace('/', '.');
+		// still try to avoid ResolvedType if we have simple patterns. The fast match patterns were stored with '$'
+		// replaced by '.' so that they can be compared against the name of a nested type in the form AspectJ uses
+		// for it, which means the name has to be converted before it is matched against them.
+		String dollarClassName = className.replace('/', '.');
+		String fastClassName = dollarClassName.replace('$', '.');
 		for (String excludeStartsWithString : excludeStartsWith) {
 			if (fastClassName.startsWith(excludeStartsWithString)) {
 				return false;
 			}
 		}
 
-		// Fast exclusion of patterns like: "*..*CGLIB*"
+		// Fast exclusion of patterns like: "*..*CGLIB*". The piece has to appear in the last name component, so
+		// this one matches against the unconverted name
 		if (!excludeStarDotDotStar.isEmpty()) {
 			for (String namePiece : excludeStarDotDotStar) {
-				int index = fastClassName.lastIndexOf('.');
-				if (fastClassName.indexOf(namePiece, index + 1) != -1) {
+				int index = dollarClassName.lastIndexOf('.');
+				if (dollarClassName.indexOf(namePiece, index + 1) != -1) {
 					return false;
 				}
 			}
 		}
-		fastClassName = fastClassName.replace('$', '.');
 
 		if (!excludeEndsWith.isEmpty()) {
 			for (String lastPiece : excludeEndsWith) {

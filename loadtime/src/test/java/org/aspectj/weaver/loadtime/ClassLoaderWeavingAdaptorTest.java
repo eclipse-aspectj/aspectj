@@ -561,6 +561,51 @@ public class ClassLoaderWeavingAdaptorTest extends TestCase {
 		printMainMap(typeMap.getMainMap());
 	}
 
+	private static final String TEST_ONE = "org.aspectj.weaver.loadtime.ClassLoaderWeavingAdaptorTest$TestOne";
+
+	/**
+	 * The VM names a nested type with a '$' but AspectJ names it with a '.', so "Outer..*" has to exclude
+	 * Outer$Inner.
+	 */
+	public void testFastExclusionOfNestedTypeByStartsWith() throws Exception {
+		TestClassLoaderWeavingAdaptor adaptor = getAdaptor(null,
+				"org.aspectj.weaver.loadtime.ClassLoaderWeavingAdaptorTest..*");
+		byte[] bytes = getClassFrom(TEST_ONE).getBytes();
+		assertFalse("Should not be accepted", adaptor.accept(TEST_ONE, bytes));
+	}
+
+	/**
+	 * An exact name exclusion has to work whether the nested type is spelt with a '$' or with a '.'.
+	 */
+	public void testFastExclusionOfNestedTypeByExactName() throws Exception {
+		byte[] bytes = getClassFrom(TEST_ONE).getBytes();
+
+		TestClassLoaderWeavingAdaptor adaptor = getAdaptor(null, TEST_ONE);
+		assertFalse("Should not be accepted", adaptor.accept(TEST_ONE, bytes));
+
+		adaptor = getAdaptor(null, "org.aspectj.weaver.loadtime.ClassLoaderWeavingAdaptorTest.TestOne");
+		assertFalse("Should not be accepted", adaptor.accept(TEST_ONE, bytes));
+
+		String apples = "testdata.Apples";
+		adaptor = getAdaptor(null, TEST_ONE);
+		assertTrue("Should be accepted", adaptor.accept(apples, getClassFrom(apples).getBytes()));
+	}
+
+	/**
+	 * The "*..*CGLIB*" style exclusion looks for the piece in the last part of the name, which is the part
+	 * after the last '$' rather than after the last '.'.
+	 */
+	public void testFastExclusionStarDotDotStarStillMatchesGeneratedNames() throws Exception {
+		TestClassLoaderWeavingAdaptor adaptor = getAdaptor(null, "*..*CGLIB*");
+
+		String cglib = "testdata.MessageService$$EnhancerByCGLIB$$6dd4e683";
+		assertFalse("Should not be accepted", adaptor.accept(cglib, getClassFrom(cglib).getBytes()));
+
+		String apples = "testdata.Apples";
+		adaptor.delegateForCurrentClass = null;
+		assertTrue("Should be accepted", adaptor.accept(apples, getClassFrom(apples).getBytes()));
+	}
+
 	// --- infrastructure ---
 
 	private TypeMap accessTypeMap(TestClassLoaderWeavingAdaptor adaptor) {
