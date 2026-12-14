@@ -104,19 +104,24 @@ public class Aj implements ClassPreProcessor {
 		try {
 			synchronized (classLoader) {
 
-				if (SimpleCacheFactory.isEnabled()) {
-					Optional<byte[]> cacheBytes = laCache.getAndInitialize(className, bytes, classLoader, protectionDomain);
-					if (cacheBytes != null){
-						return cacheBytes.orElse(null);
-					}
-				}
-
 				WeavingAdaptor weavingAdaptor = WeaverContainer.getWeaver(classLoader, weavingContext);
 				if (weavingAdaptor == null) {
 					if (trace.isTraceEnabled())
 						trace.exit("preProcess");
 					return null;
 				}
+
+				// The cache holds entries per weaving configuration, so the adaptor that carries the configuration for
+				// this loader has to be in hand before the cache can be asked anything.
+				if (SimpleCacheFactory.isEnabled()) {
+					Optional<byte[]> cacheBytes = laCache.getAndInitialize(
+						className, bytes, classLoader, protectionDomain, weavingAdaptor.getWeavingScope()
+					);
+					if (cacheBytes != null){
+						return cacheBytes.orElse(null);
+					}
+				}
+
 				try {
 					weavingAdaptor.setActiveProtectionDomain(protectionDomain);
 					byte[] newBytes = weavingAdaptor.weaveClass(className, bytes, false);
@@ -124,7 +129,7 @@ public class Aj implements ClassPreProcessor {
 					if (trace.isTraceEnabled())
 						trace.exit("preProcess", newBytes);
 					if (SimpleCacheFactory.isEnabled()) {
-						laCache.put(className, bytes, newBytes);
+						laCache.put(className, bytes, newBytes, weavingAdaptor.getWeavingScope());
 					}
 					return newBytes;
 				} finally {

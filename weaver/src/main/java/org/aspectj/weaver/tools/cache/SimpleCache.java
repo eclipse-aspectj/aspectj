@@ -16,6 +16,8 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.ProtectionDomain;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -75,6 +77,8 @@ public class SimpleCache {
 	 * @param bytes            class bytes (used to calculate cache key)
 	 * @param loader           class loader
 	 * @param protectionDomain protection domain
+	 * @param weavingScope     the weaving configuration asking for the class, see
+	 *                         {@link org.aspectj.weaver.tools.WeavingAdaptor#getWeavingScope()}
 	 *
 	 * @return {@code null}, if the cache is disabled or if it contains no entry for the given class. An
 	 * {@code Optional<byte[]>} value, if the cache knows about the class. The optional will be empty, if the cache entry
@@ -84,38 +88,39 @@ public class SimpleCache {
 		String classname,
 		byte[] bytes,
 		ClassLoader loader,
-		ProtectionDomain protectionDomain
+		ProtectionDomain protectionDomain,
+		String weavingScope
 	)
 	{
 		if (!enabled) {
 			// Cache disabled
 			return null;
 		}
-		byte[] res = get(classname, bytes);
+		byte[] res = get(classname, bytes, weavingScope);
 		if (Arrays.equals(SAME_BYTES, res)) {
 			// Cache hit: unwoven class
 			return Optional.empty();
 		}
 		if (res != null) {
 			// Cache hit: woven class
-			initializeClass(classname, res, loader, protectionDomain);
+			initializeClass(classname, res, loader, protectionDomain, weavingScope);
 			return Optional.of(res);
 		}
 		// Cache miss
 		return null;
 	}
 
-	private byte[] get(String classname, byte[] bytes) {
-		String key = generateKey(classname, bytes);
+	private byte[] get(String classname, byte[] bytes, String weavingScope) {
+		String key = generateKey(classname, bytes, weavingScope);
 		return cacheMap.getBytes(key);
 	}
 
-	public void put(String classname, byte[] origbytes, byte[] wovenbytes) {
+	public void put(String classname, byte[] origbytes, byte[] wovenbytes, String weavingScope) {
 		if (!enabled) {
 			return;
 		}
 
-		String key = generateKey(classname, origbytes);
+		String key = generateKey(classname, origbytes, weavingScope);
 
 		if (wovenbytes == null || Arrays.equals(origbytes, wovenbytes)) {
 			cacheMap.putBytes(key, SAME_BYTES);
@@ -124,13 +129,37 @@ public class SimpleCache {
 		cacheMap.putBytes(key, wovenbytes);
 	}
 
-	private String generateKey(String classname, byte[] bytes) {
+	private String generateKey(String classname, byte[] bytes, String weavingScope) {
 		CRC32 checksum = new CRC32();
 		checksum.update(bytes);
 		long crc = checksum.getValue();
 		classname = classname.replace("/", ".");
-		return classname + "-" + crc;
+		return classname + "-" + crc + "-" + scopeToken(weavingScope);
 
+	}
+
+	/**
+	 * Reduces a weaving configuration to a short token that is safe to use in a file name. An entry written under one
+	 * configuration must never be served to a class loader with another one, so this hashes rather than checksums.
+	 */
+	private static String scopeToken(String weavingScope) {
+		if (weavingScope == null || weavingScope.isEmpty()) {
+			return "unscoped";
+		}
+		byte[] digest;
+		try {
+			digest = MessageDigest.getInstance("SHA-256").digest(weavingScope.getBytes(StandardCharsets.UTF_8));
+		}
+		catch (NoSuchAlgorithmException e) {
+			// Every JRE has to provide SHA-256
+			throw new IllegalStateException("SHA-256 is not available", e);
+		}
+		StringBuilder token = new StringBuilder(16);
+		for (int i = 0; i < 8; i++) {
+			token.append(Character.forDigit((digest[i] >> 4) & 0xF, 16));
+			token.append(Character.forDigit(digest[i] & 0xF, 16));
+		}
+		return token.toString();
 	}
 
 	/**
@@ -319,15 +348,15 @@ public class SimpleCache {
 
 	private void initializeClass(
 		String className, byte[] bytes,
-		ClassLoader loader, ProtectionDomain protectionDomain
+		ClassLoader loader, ProtectionDomain protectionDomain, String weavingScope
 	)
 	{
-		String[] generatedClassesNames = getGeneratedClassesNames(className, bytes);
+		String[] generatedClassesNames = getGeneratedClassesNames(className, bytes, weavingScope);
 		if (generatedClassesNames == null) {
 			return;
 		}
 		for (String generatedClassName : generatedClassesNames) {
-			byte[] generatedBytes = get(generatedClassName, bytes);
+			byte[] generatedBytes = get(generatedClassName, bytes, weavingScope);
 			if (protectionDomain == null) {
 				defineClass(loader, generatedClassName, generatedBytes);
 			}
@@ -337,8 +366,8 @@ public class SimpleCache {
 		}
 	}
 
-	private String[] getGeneratedClassesNames(String className, byte[] bytes) {
-		String key = generateKey(className, bytes);
+	private String[] getGeneratedClassesNames(String className, byte[] bytes, String weavingScope) {
+		String key = generateKey(className, bytes, weavingScope);
 
 		byte[] readBytes = generatedCache.getBytes(key);
 		if (readBytes == null) {
@@ -348,11 +377,14 @@ public class SimpleCache {
 		return readString.split(GENERATED_CACHE_SEPARATOR);
 	}
 
-	public void addGeneratedClassesNames(String parentClassName, byte[] parentBytes, String generatedClassName) {
+	public void addGeneratedClassesNames(
+		String parentClassName, byte[] parentBytes, String generatedClassName, String weavingScope
+	)
+	{
 		if (!enabled) {
 			return;
 		}
-		String key = generateKey(parentClassName, parentBytes);
+		String key = generateKey(parentClassName, parentBytes, weavingScope);
 
 		byte[] storedBytes = generatedCache.getBytes(key);
 		if (storedBytes == null) {
