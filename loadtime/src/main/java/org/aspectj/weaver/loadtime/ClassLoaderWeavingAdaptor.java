@@ -105,6 +105,7 @@ public class ClassLoaderWeavingAdaptor extends WeavingAdaptor {
 	private List<String> aspectIncludeStartsWith = new ArrayList<>();
 
 	private StringBuffer namespace;
+	private String weavingScope = "";
 	private IWeavingContext weavingContext;
 
 	private List<ConcreteAspectCodeGen> concreteAspects = new ArrayList<>();
@@ -190,6 +191,7 @@ public class ClassLoaderWeavingAdaptor extends WeavingAdaptor {
 			}
 			return;
 		}
+		weavingScope = renderWeavingScope(definitions);
 
 		// TODO when the world works in terms of the context, we can remove the loader
 		bcelWorld = new LTWWorld(classLoader, weavingContext, getMessageHandler(), null);
@@ -991,6 +993,50 @@ public class ClassLoaderWeavingAdaptor extends WeavingAdaptor {
 		} else {
 			return new String(namespace);
 		}
+	}
+
+	@Override
+	public String getWeavingScope() {
+		return weavingScope;
+	}
+
+	/**
+	 * Renders everything in the aop.xml definitions that decides what weaving does to a class: the aspects that are
+	 * applied and the patterns that select the classes and the aspects they are applied to. Two class loaders that
+	 * render the same configuration do get the same woven bytes, so entries are still shared where that is correct.
+	 */
+	private static String renderWeavingScope(List<Definition> definitions) {
+		StringBuilder scope = new StringBuilder();
+		for (Definition definition : definitions) {
+			scope.append(definition.getWeaverOptions()).append('|');
+			scope.append(definition.getAspectClassNames()).append('|');
+			scope.append(definition.getAspectIncludePatterns()).append('|');
+			scope.append(definition.getAspectExcludePatterns()).append('|');
+			scope.append(definition.getIncludePatterns()).append('|');
+			scope.append(definition.getExcludePatterns()).append('|');
+			for (Definition.ConcreteAspect concreteAspect : definition.getConcreteAspects()) {
+				scope.append(concreteAspect.name).append(',').append(concreteAspect.extend).append(',')
+						.append(concreteAspect.precedence).append(',').append(concreteAspect.perclause).append(',');
+				for (Definition.Pointcut pointcut : concreteAspect.pointcuts) {
+					scope.append(pointcut.name).append('=').append(pointcut.expression).append(',');
+				}
+				for (Definition.PointcutAndAdvice pointcutAndAdvice : concreteAspect.pointcutsAndAdvice) {
+					scope.append(pointcutAndAdvice.adviceKind).append(' ').append(pointcutAndAdvice.adviceClass)
+							.append(' ').append(pointcutAndAdvice.adviceMethod).append(' ')
+							.append(pointcutAndAdvice.pointcut).append(',');
+				}
+				for (Definition.DeclareAnnotation declareAnnotation : concreteAspect.declareAnnotations) {
+					scope.append(declareAnnotation.declareAnnotationKind).append(' ').append(declareAnnotation.pattern)
+							.append(' ').append(declareAnnotation.annotation).append(',');
+				}
+				for (Definition.DeclareErrorOrWarning deow : concreteAspect.deows) {
+					scope.append(deow.isError).append(' ').append(deow.pointcut).append(' ').append(deow.message)
+							.append(',');
+				}
+				scope.append('|');
+			}
+		}
+		return scope.toString();
 	}
 
 	/**

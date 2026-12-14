@@ -17,6 +17,10 @@ import junit.framework.TestCase;
 import java.io.File;
 
 public class SimpleClassCacheTest extends TestCase {
+	// Stands for the rendering of one aop.xml configuration; see ClassLoaderWeavingAdaptor.getWeavingScope()
+	private static final String SCOPE = "[com.foo.TracingAspect]";
+	private static final String OTHER_SCOPE = "[com.bar.AuditAspect]";
+
 	byte[] FAKE_BYTES_V1 = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
 	byte[] FAKE_BYTES_V2 = { 1, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
 
@@ -30,10 +34,10 @@ public class SimpleClassCacheTest extends TestCase {
 	public void testCache() {
 		String classA = "com.generated.A";
 		SimpleCache cache = createCache();
-		cache.put(classA, FAKE_BYTES_V1, FAKE_WOVEN_BYTES_V1);
+		cache.put(classA, FAKE_BYTES_V1, FAKE_WOVEN_BYTES_V1, SCOPE);
 
 		// Returned woven bytes are the original ones
-		byte[] result = cache.getAndInitialize(classA, FAKE_BYTES_V1, null, null).orElse(null);
+		byte[] result = cache.getAndInitialize(classA, FAKE_BYTES_V1, null, null, SCOPE).orElse(null);
 		assertNotNull(result);
 		for (int i = 0; i < result.length; i++)
 			assertEquals(
@@ -41,22 +45,60 @@ public class SimpleClassCacheTest extends TestCase {
 				result[i], FAKE_WOVEN_BYTES_V1[i]
 			);
 
-		// Class is properly backed up
-		File f = new File(System.getProperty("java.io.tmpdir") + File.separator + "com.generated.A-1164760902");
+		// Class is properly backed up, under a name that carries the CRC and the weaving configuration
+		File[] backups = new File(System.getProperty("java.io.tmpdir"))
+			.listFiles((dir, name) -> name.startsWith("com.generated.A-1164760902-"));
+		assertNotNull(backups);
 		assertTrue(
 			"Class should be backed up with CRC 1164760902",
-			f.exists()
+			backups.length > 0
+		);
+	}
+
+	/**
+	 * The cache is one static instance for the whole JVM over a directory that outlives it, so an entry written while
+	 * weaving for one class loader must not be handed to a loader whose aop.xml configures the weaver differently.
+	 */
+	public void testWovenBytesAreNotSharedAcrossWeavingScopes() {
+		String classA = "com.generated.Scoped";
+		SimpleCache cache = createCache();
+		cache.put(classA, FAKE_BYTES_V1, FAKE_WOVEN_BYTES_V1, SCOPE);
+
+		assertNull(
+			"Bytes woven for one configuration were served to another",
+			cache.getAndInitialize(classA, FAKE_BYTES_V1, null, null, OTHER_SCOPE)
+		);
+		assertNotNull(
+			"Bytes woven for a configuration should still be served back to it",
+			cache.getAndInitialize(classA, FAKE_BYTES_V1, null, null, SCOPE)
+		);
+	}
+
+	/**
+	 * Same the other way round: a class that one configuration did not weave is stored as unwoven, and serving that to a
+	 * configuration which does advise the class would silently drop its aspects.
+	 */
+	public void testUnwovenEntryIsNotSharedAcrossWeavingScopes() {
+		String classA = "com.generated.ScopedUnwoven";
+		SimpleCache cache = createCache();
+		cache.put(classA, FAKE_BYTES_V1, null, SCOPE);
+
+		assertNotNull("The configuration that stored it should get the unwoven entry",
+			cache.getAndInitialize(classA, FAKE_BYTES_V1, null, null, SCOPE));
+		assertNull(
+			"An unwoven entry from one configuration was served to another",
+			cache.getAndInitialize(classA, FAKE_BYTES_V1, null, null, OTHER_SCOPE)
 		);
 	}
 
 	public void testDifferentVersionCache() {
 		String classA = "com.generated.A";
 		SimpleCache cache = createCache();
-		cache.put(classA, FAKE_BYTES_V1, FAKE_WOVEN_BYTES_V1);
-		cache.put(classA, FAKE_BYTES_V2, FAKE_WOVEN_BYTES_V2);
+		cache.put(classA, FAKE_BYTES_V1, FAKE_WOVEN_BYTES_V1, SCOPE);
+		cache.put(classA, FAKE_BYTES_V2, FAKE_WOVEN_BYTES_V2, SCOPE);
 
 		// Returned woven bytes are the original ones for v1
-		byte[] result = cache.getAndInitialize(classA, FAKE_BYTES_V1, null, null).orElse(null);
+		byte[] result = cache.getAndInitialize(classA, FAKE_BYTES_V1, null, null, SCOPE).orElse(null);
 		assertNotNull(result);
 		for (int i = 0; i < result.length; i++)
 			assertEquals(
@@ -65,7 +107,7 @@ public class SimpleClassCacheTest extends TestCase {
 			);
 
 		// Returned woven bytes are the original ones for v2
-		result = cache.getAndInitialize(classA, FAKE_BYTES_V2, null, null).orElse(null);
+		result = cache.getAndInitialize(classA, FAKE_BYTES_V2, null, null, SCOPE).orElse(null);
 		assertNotNull(result);
 		for (int i = 0; i < result.length; i++)
 			assertEquals(
@@ -79,16 +121,16 @@ public class SimpleClassCacheTest extends TestCase {
 		SimpleCache cache = createCache();
 
 		// Woven bytes not found in cache
-		assertNull(cache.getAndInitialize(classA, FAKE_BYTES_V1, null, null));
+		assertNull(cache.getAndInitialize(classA, FAKE_BYTES_V1, null, null, SCOPE));
 	}
 
 	public void testCacheHitUnwoven() {
 		String classA = "com.generated.A";
 		SimpleCache cache = createCache();
-		cache.put(classA, FAKE_BYTES_V1, SimpleCache.SAME_BYTES);
+		cache.put(classA, FAKE_BYTES_V1, SimpleCache.SAME_BYTES, SCOPE);
 
 		// Returned woven bytes are null, indicating an unwoven class
-		byte[] result = cache.getAndInitialize(classA, FAKE_BYTES_V1, null, null).orElse(null);
+		byte[] result = cache.getAndInitialize(classA, FAKE_BYTES_V1, null, null, SCOPE).orElse(null);
 		assertNull(result);
 	}
 }

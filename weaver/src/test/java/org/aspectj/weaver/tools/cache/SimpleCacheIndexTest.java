@@ -115,7 +115,7 @@ public class SimpleCacheIndexTest extends TestCase {
 		SimpleCache cache = new SimpleCache(folder.toString(), true);
 
 		assertFalse("Disallowed class was deserialized from the cache index", Gadget.deserialized);
-		assertNull("a rejected index leaves an empty cache", cache.getAndInitialize("a.B", ORIGINAL, null, null));
+		assertNull("a rejected index leaves an empty cache", cache.getAndInitialize("a.B", ORIGINAL, null, null, ""));
 	}
 
 	public void testIndexForAnotherFolderIsIgnored() throws Exception {

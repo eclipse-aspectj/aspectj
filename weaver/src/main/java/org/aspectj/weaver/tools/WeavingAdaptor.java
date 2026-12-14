@@ -494,6 +494,18 @@ public class WeavingAdaptor implements IMessageContext {
 		return true;
 	}
 
+	/**
+	 * The weaving configuration this adaptor applies, rendered as a string. The shared class cache keys its entries on
+	 * it so that bytes woven under one configuration are never handed to a class loader with another one. The other
+	 * cache implementation keeps its entries apart in the same way, see
+	 * {@link org.aspectj.weaver.tools.cache.CacheKeyResolver#createClassLoaderScope}.
+	 *
+	 * @return the configuration, or an empty string for an adaptor that is not configured by an aop.xml
+	 */
+	public String getWeavingScope() {
+		return "";
+	}
+
 	protected boolean shouldDump(String name, boolean before) {
 		return false;
 	}
@@ -899,8 +911,10 @@ public class WeavingAdaptor implements IMessageContext {
 
 					if (SimpleCacheFactory.isEnabled()) {
 						SimpleCache lacache=SimpleCacheFactory.createSimpleCache();
-						lacache.put(result.getClassName(), wovenClass.getBytes(), result.getBytes());
-						lacache.addGeneratedClassesNames(wovenClass.getClassName(), wovenClass.getBytes(), result.getClassName());
+						lacache.put(result.getClassName(), wovenClass.getBytes(), result.getBytes(), getWeavingScope());
+						lacache.addGeneratedClassesNames(
+							wovenClass.getClassName(), wovenClass.getBytes(), result.getClassName(), getWeavingScope()
+						);
 					}
 
 					generatedClasses.put(className, result);
